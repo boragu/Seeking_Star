@@ -54,7 +54,7 @@ export function calculateCongestionForecast(
 
   const baseDensity = hasConcentration
     ? (destination.concentrationRate as number)
-    : Math.max(10, 100 - (destination.calm as number));
+    : Math.max(0, 100 - (destination.calm as number));
 
   const isMountainNarrowRoad =
     destination.name.includes("안반데기") ||
@@ -68,7 +68,7 @@ export function calculateCongestionForecast(
   const forecasts: HourlyForecast[] = hours.map((hour) => {
     const timeWeight = TIME_WEIGHTS[hour] ?? 0.5;
     const rawScore = baseDensity * timeWeight * weekendMultiplier * roadSensitivity;
-    const score = Math.min(100, Math.max(10, Math.round(rawScore)));
+    const score = Math.min(100, Math.max(0, Math.round(rawScore)));
 
     let level: HourlyForecast["level"] = "여유";
     if (score >= 75) level = "매우혼잡";

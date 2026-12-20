@@ -93,7 +93,11 @@ export function MapCanvas({
 
       L.marker([originLat!, originLng!], { icon: originIcon })
         .addTo(map)
-        .bindPopup(`<b>출발지: ${safeDeparture}</b><br>현재 설정된 출발 위치입니다.`);
+        .bindPopup(`<b>출발지: ${safeDeparture}</b><br>현재 설정된 출발 위치입니다.`, {
+          maxWidth: 220,
+          autoPanPaddingTopLeft: L.point(24, 80),
+          autoPanPaddingBottomRight: L.point(72, 220),
+        });
     }
 
     // 2. 관측지 (목적지) 마커
@@ -118,7 +122,11 @@ export function MapCanvas({
 
       const destMarker = L.marker([destLat!, destLng!], { icon: destIcon })
         .addTo(map)
-        .bindPopup(`<b>${safeDestName}</b><br>${safeDestAddr}`);
+        .bindPopup(`<b>${safeDestName}</b><br>${safeDestAddr}`, {
+          maxWidth: 220,
+          autoPanPaddingTopLeft: L.point(24, 80),
+          autoPanPaddingBottomRight: L.point(72, 220),
+        });
 
       try {
         destMarker.openPopup();

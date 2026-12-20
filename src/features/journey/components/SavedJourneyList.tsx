@@ -36,7 +36,7 @@ export function SavedJourneyList({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between pb-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-2">
         <p className="text-[13px] text-stone-600">
           총 <strong className="font-display font-bold tabular-nums text-teal">{items.length}개</strong>의 여정이 보관되어 있습니다.
         </p>

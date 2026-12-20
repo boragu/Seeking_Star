@@ -116,10 +116,9 @@ export function TripsPage({ navigate }: { navigate: Navigate }) {
         className="mx-auto w-[min(1160px,calc(100%-64px))] pt-8 pb-36 max-md:w-[calc(100%-32px)] max-md:pt-6 max-md:pb-60"
       >
         <div className="flex items-center justify-between border-b border-line pb-4 max-sm:flex-col max-sm:items-start max-sm:gap-4">
-          <div className="flex items-center gap-2" role="tablist" aria-label="여정 화면 전환">
+          <div className="flex items-center gap-2" role="group" aria-label="여정 화면 전환">
             <button
-              role="tab"
-              aria-selected={activeTab === "detail"}
+              aria-pressed={activeTab === "detail"}
               className={`flex items-center gap-2 rounded-lg px-4 py-2.5 text-[14px] font-bold transition-colors ${
                 activeTab === "detail"
                   ? "bg-teal text-white shadow-sm"
@@ -138,8 +137,7 @@ export function TripsPage({ navigate }: { navigate: Navigate }) {
               현재 여정 상세
             </button>
             <button
-              role="tab"
-              aria-selected={activeTab === "vault"}
+              aria-pressed={activeTab === "vault"}
               className={`flex items-center gap-2 rounded-lg px-4 py-2.5 text-[14px] font-bold transition-colors ${
                 activeTab === "vault"
                   ? "bg-teal text-white shadow-sm"

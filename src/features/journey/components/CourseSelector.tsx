@@ -37,13 +37,14 @@ export function CourseSelector({
             type="button"
             aria-pressed={courseType === "sightseeing"}
             onClick={() => onChange("sightseeing")}
-            className={`rounded px-3 py-1.5 text-[11px] font-bold transition-colors ${
+            className={`max-w-[220px] truncate rounded px-3 py-1.5 text-[11px] font-bold transition-colors ${
               courseType === "sightseeing"
                 ? "bg-teal text-white shadow-xs"
                 : "bg-white/60 text-stone-600 hover:bg-white"
             }`}
+            title={`연계 관광지 경유 (${topRelated.name})`}
           >
-            연계 관광지 경유 ({topRelated.name.slice(0, 8)})
+            연계 경유 · {topRelated.name}
           </button>
         )}
         {topCampground && (
@@ -51,13 +52,14 @@ export function CourseSelector({
             type="button"
             aria-pressed={courseType === "camping"}
             onClick={() => onChange("camping")}
-            className={`rounded px-3 py-1.5 text-[11px] font-bold transition-colors ${
+            className={`max-w-[220px] truncate rounded px-3 py-1.5 text-[11px] font-bold transition-colors ${
               courseType === "camping"
                 ? "bg-teal text-white shadow-xs"
                 : "bg-white/60 text-stone-600 hover:bg-white"
             }`}
+            title={`야영장 1박 체류 (${topCampground.name})`}
           >
-            야영장 1박 체류 ({topCampground.name.slice(0, 8)})
+            1박 체류 · {topCampground.name}
           </button>
         )}
       </div>

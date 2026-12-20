@@ -343,7 +343,7 @@ export async function requestAiEnhancedGuide(
 
 [작성 지침]
 당신은 한국관광공사 관광빅데이터와 천문 역학 데이터를 결합해 여행자에게 실질적인 도움을 주는 전문 여행 컨설턴트입니다.
-위의 출발지, 소요시간, 월령(달빛 여건), 한적도, 야영/연계지 데이터를 모두 자연스럽게 종합하여, 여행자가 현장에서 즉시 참고할 수 있는 담백하고 신뢰감 있는 맞춤 브리핑을 2~3문장으로 작성하세요.
+위의 출발지, 소요시간, 월령(달빛 여건), 한적도, 야영/연계지 데이터를 모두 자연스럽게 종합하여, 여행자가 현장에서 참고할 수 있는 담백한 맞춤 브리핑을 2~3문장으로 작성하세요.
 (기계적인 AI 말투나 과장된 홍보성 문구는 배제하고, 마크다운 기호 없이 자연스러운 한국어 문단으로 작성하세요.)`;
 
     const res = await fetch("/api/ai/guide", {
@@ -411,7 +411,7 @@ export async function requestAiAstrophotographyGuide(
 ${devicePrompt}
 
 [작성 지침]
-당신은 천체사진 전문가입니다. 위의 실시간 천문 조건(월령, 골든타임, 광공해)을 정확히 반영하여 답변을 작성하세요.
+당신은 천체사진 전문가입니다. 위의 천문 조건(월령, 관측 시간, 광공해)을 정확히 반영하여 답변을 작성하세요.
 
 출력 형식 규칙:
 1. **첫 문단 (분석 근거 요약)**: 반드시 맨 첫 줄에 '**[분석 근거]** ${destination.name}의 ${planner.date} 관측 환경은 ${moon.phaseName}(광도율 ${moon.illumination}%, ${moon.interferenceLabel})이며, 박명 시각(${astro.optimalTimeWindow}) 및 광공해 수준을 바탕으로 산출된 촬영값입니다.' 형식으로 분석 근거를 1~2문장으로 먼저 명시하세요.
@@ -520,7 +520,7 @@ export async function requestAiAlertMessage(
         messages: [
           {
             role: "system",
-            content: "당신은 밤하늘 여행자를 위한 실시간 스마트 천문 알리미입니다.",
+            content: "당신은 밤하늘 여행자를 위한 천문 관측 알림 작성자입니다.",
           },
           { role: "user", content: prompt },
         ],

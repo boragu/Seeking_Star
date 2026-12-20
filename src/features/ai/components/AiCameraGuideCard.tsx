@@ -87,11 +87,10 @@ export function AiCameraGuideCard({
 
         <div className="flex items-center gap-2">
           {/* 기기 선택 탭 */}
-          <div className="flex rounded border border-line/60 bg-white/70 p-0.5" role="tablist" aria-label="촬영 기기 선택">
+          <div className="flex rounded border border-line/60 bg-white/70 p-0.5" role="group" aria-label="촬영 기기 선택">
             <button
               type="button"
-              role="tab"
-              aria-selected={deviceType === "smartphone"}
+              aria-pressed={deviceType === "smartphone"}
               onClick={() => setDeviceType("smartphone")}
               className={`flex items-center gap-1 rounded px-2.5 py-1 text-[11px] font-bold transition-colors cursor-pointer ${
                 deviceType === "smartphone"
@@ -104,8 +103,7 @@ export function AiCameraGuideCard({
             </button>
             <button
               type="button"
-              role="tab"
-              aria-selected={deviceType === "camera"}
+              aria-pressed={deviceType === "camera"}
               onClick={() => setDeviceType("camera")}
               className={`flex items-center gap-1 rounded px-2.5 py-1 text-[11px] font-bold transition-colors cursor-pointer ${
                 deviceType === "camera"

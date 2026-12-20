@@ -21,7 +21,7 @@ export function useRoute(): [AppPath, Navigate] {
   const navigate: Navigate = (nextPath) => {
     window.history.pushState({}, "", nextPath);
     setPath(nextPath);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: "auto" });
   };
   return [path, navigate];
 }

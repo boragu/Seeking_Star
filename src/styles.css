@@ -40,6 +40,8 @@
     min-height: 100dvh;
     color: var(--color-ink);
     font-family: var(--font-sans);
+    word-break: keep-all;
+    overflow-wrap: break-word;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }

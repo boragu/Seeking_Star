@@ -29,9 +29,12 @@ export function BottomSheet({
   }, []);
 
   const maxSnap = snapPoints[snapPoints.length - 1] ?? 0.88;
-  const maxHeightPx = viewportHeight * maxSnap;
+  const maxHeightPx = Math.min(
+    viewportHeight * maxSnap,
+    Math.max(260, viewportHeight - 66 - 62 - 8)
+  );
   const currentSnapFraction = snapPoints[currentSnapIndex] ?? 0.32;
-  const visibleHeightPx = viewportHeight * currentSnapFraction;
+  const visibleHeightPx = Math.min(maxHeightPx, viewportHeight * currentSnapFraction);
   const baseTranslateY = Math.max(0, maxHeightPx - visibleHeightPx);
   const translateY = Math.max(0, Math.min(maxHeightPx - 180, baseTranslateY + (isDragging ? dragOffset : 0)));
 

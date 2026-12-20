@@ -37,10 +37,10 @@ export function MapPage({ navigate }: { navigate: Navigate }) {
   }
 
   return (
-    <AppPage path="/map" navigate={navigate} tone="night" className="max-md:h-[100dvh] max-md:overflow-hidden max-md:pb-0">
+    <AppPage path="/map" navigate={navigate} tone="night" className="max-md:flex max-md:h-[100dvh] max-md:flex-col max-md:overflow-hidden max-md:pb-0">
       <main
         id="main-content"
-        className="relative h-[calc(100vh-76px)] min-h-[610px] w-full overflow-hidden max-md:h-[calc(100dvh-66px)] max-md:min-h-0 md:grid md:grid-cols-[410px_1fr] max-lg:md:grid-cols-[365px_1fr]"
+        className="relative h-[calc(100vh-76px)] min-h-[610px] w-full overflow-hidden max-md:h-auto max-md:min-h-0 max-md:flex-1 md:grid md:grid-cols-[410px_1fr] max-lg:md:grid-cols-[365px_1fr]"
       >
         <div className="hidden h-full overflow-hidden md:block">
           <RoutePanel
