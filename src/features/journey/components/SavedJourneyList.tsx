@@ -1,5 +1,4 @@
-import { ArrowRight, CalendarBlank, Car, Clock, MapPin, Sparkle, Tent, Trash } from "@phosphor-icons/react";
-import { AiBadge } from "../../../components/ui/AiBadge";
+import { ArrowRight, CalendarBlank, Car, Clock, MapPin, Tent, Trash } from "@phosphor-icons/react";
 import { MarkdownText } from "../../../components/ui/MarkdownText";
 import { Button } from "../../../components/ui/Button";
 import { EmptyState } from "../../../components/ui/EmptyState";
@@ -37,17 +36,17 @@ export function SavedJourneyList({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between pb-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-2">
         <p className="text-[13px] text-stone-600">
-          총 <strong className="font-display text-teal font-bold">{items.length}개</strong>의 여정이 보관되어 있습니다.
+          총 <strong className="font-display font-bold tabular-nums text-teal">{items.length}개</strong>의 여정이 보관되어 있습니다.
         </p>
-        <span className="text-[11px] text-stone-400">카드를 누르면 상세 일정으로 전환됩니다.</span>
+        <span className="text-[11px] text-stone-500">아래 버튼으로 상세 일정을 열 수 있습니다.</span>
       </div>
 
       <div className="grid grid-cols-2 gap-4 max-md:grid-cols-1">
         {items.map((item) => {
           const isCurrentActive = item.destinationId === selectedId;
-          const calmText = item.calm !== null ? `${item.calm}점` : "여유 (비과밀)";
+          const calmText = item.calm !== null ? `${item.calm}점` : "집계 없음";
 
           return (
             <div
@@ -62,8 +61,8 @@ export function SavedJourneyList({
                 {/* 상단 뱃지 및 삭제 버튼 */}
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="inline-flex items-center gap-1 rounded bg-teal/10 px-2 py-0.5 text-[10px] font-bold text-teal">
-                      <Sparkle size={12} weight="fill" /> 한적도 {calmText}
+                    <span className="inline-flex items-center rounded bg-teal/10 px-2 py-0.5 text-[10px] font-bold tabular-nums text-teal">
+                      한적도 {calmText}
                     </span>
                     {isCurrentActive && (
                       <span className="rounded bg-gold/20 px-2 py-0.5 text-[10px] font-bold text-ink">
@@ -72,11 +71,12 @@ export function SavedJourneyList({
                     )}
                   </div>
                   <button
-                    className="rounded p-1.5 text-stone-400 hover:bg-red-50 hover:text-red-500 transition"
+                    className="rounded p-1.5 text-stone-400 transition-colors hover:bg-red-50 hover:text-red-500"
                     onClick={(e) => {
                       e.stopPropagation();
                       onRemove(item.destinationId);
                     }}
+                    aria-label={`${item.destinationName} 여정 삭제`}
                     title="보관함에서 삭제"
                     type="button"
                   >
@@ -97,31 +97,28 @@ export function SavedJourneyList({
                 <div className="mt-4 grid grid-cols-2 gap-2 border-y border-line/60 py-3 text-[11px] text-stone-600">
                   <div className="flex items-center gap-1.5">
                     <CalendarBlank size={14} className="text-teal" />
-                    <span>{formatDateInputKorean(item.date)}</span>
+                    <span className="tabular-nums">{formatDateInputKorean(item.date)}</span>
                   </div>
                   <div className="flex items-center gap-1.5">
                     <Clock size={14} className="text-teal" />
-                    <span>{item.departureName} {item.departureTime} 출발</span>
+                    <span className="tabular-nums">{item.departureName} {item.departureTime} 출발</span>
                   </div>
                   <div className="flex items-center gap-1.5">
                     <Car size={14} className="text-stone-400" />
-                    <span>
+                    <span className="tabular-nums">
                       {item.distanceKm ? `${item.distanceKm.toFixed(1)}km` : "거리 미계산"}
                       {item.travelMinutesEstimate ? ` (약 ${item.travelMinutesEstimate}분)` : ""}
                     </span>
                   </div>
                   <div className="flex items-center gap-1.5">
                     <Tent size={14} className="text-stone-400" />
-                    <span>캠핑장 {item.campgroundCount}곳 연계</span>
+                    <span className="tabular-nums">캠핑장 {item.campgroundCount}곳 연계</span>
                   </div>
                 </div>
 
                 {/* AI 브리핑 요약 미리보기 */}
                 {item.aiBriefing && (
                   <div className="mt-3 rounded border border-line/60 bg-paper/60 p-2.5">
-                    <div className="mb-1 flex items-center justify-between">
-                      <AiBadge label="AI 브리핑" variant="teal" />
-                    </div>
                     <MarkdownText
                       content={item.aiBriefing}
                       className="line-clamp-2 text-[11px] leading-relaxed text-ink"

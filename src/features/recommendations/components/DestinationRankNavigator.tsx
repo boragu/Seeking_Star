@@ -51,22 +51,24 @@ export function DestinationRankNavigator({
             type="button"
             onClick={handlePrev}
             disabled={currentIndex <= 0}
-            className="grid size-7 place-items-center rounded border border-line bg-white text-stone-600 hover:bg-stone-50 disabled:opacity-30 disabled:cursor-not-allowed transition"
+            aria-label="이전 순위 관측지"
+            className="grid size-9 place-items-center rounded border border-line bg-white text-stone-600 transition-colors hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-30"
             title="이전 순위 장소 보기"
           >
-            <CaretLeft size={14} weight="bold" />
+            <CaretLeft size={15} weight="bold" />
           </button>
-          <span className="text-[11px] font-bold text-stone-500 px-1">
+          <span className="px-1 text-[11px] font-bold tabular-nums text-stone-500">
             {currentIndex + 1} / {items.length}
           </span>
           <button
             type="button"
             onClick={handleNext}
             disabled={currentIndex >= items.length - 1}
-            className="grid size-7 place-items-center rounded border border-line bg-white text-stone-600 hover:bg-stone-50 disabled:opacity-30 disabled:cursor-not-allowed transition"
+            aria-label="다음 순위 관측지"
+            className="grid size-9 place-items-center rounded border border-line bg-white text-stone-600 transition-colors hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-30"
             title="다음 순위 장소 보기"
           >
-            <CaretRight size={14} weight="bold" />
+            <CaretRight size={15} weight="bold" />
           </button>
         </div>
       </div>
@@ -83,9 +85,10 @@ export function DestinationRankNavigator({
             <button
               key={item.id}
               type="button"
+              aria-pressed={isActive}
               onClick={() => onSelect(item.id)}
               className={cn(
-                "shrink-0 flex items-center gap-1.5 rounded-full border px-3 py-1 font-medium transition-all",
+                "shrink-0 flex items-center gap-1.5 rounded-full border px-3 py-1 font-medium transition-colors",
                 isActive
                   ? "border-teal bg-teal text-white shadow-xs font-bold ring-2 ring-teal/20"
                   : isTop
@@ -95,7 +98,7 @@ export function DestinationRankNavigator({
             >
               <span
                 className={cn(
-                  "grid size-4 place-items-center rounded-full text-[9px] font-bold",
+                  "grid size-4 place-items-center rounded-full text-[10px] font-bold tabular-nums",
                   isActive
                     ? "bg-white text-teal"
                     : isTop
@@ -106,7 +109,7 @@ export function DestinationRankNavigator({
                 {index + 1}
               </span>
               <span className="truncate max-w-[120px]">{item.name}</span>
-              <span className={cn("text-[10px]", isActive ? "text-white/80" : "text-stone-400 font-bold")}>
+              <span className={cn("text-[10px] tabular-nums", isActive ? "text-white/80" : "text-stone-400 font-bold")}>
                 {item.analysis.total ?? "—"}점
               </span>
             </button>

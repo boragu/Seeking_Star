@@ -52,6 +52,7 @@ export function AlertsPage({ navigate }: { navigate: Navigate }) {
               testSent={preferences.testSent}
               save={() => preferences.save(destination)}
               triggerTestAlert={() => preferences.triggerTestAlert(destination, planner.departure)}
+              onExplore={() => navigate("/planner")}
             />
           )}
 

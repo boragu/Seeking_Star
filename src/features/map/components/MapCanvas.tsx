@@ -5,6 +5,15 @@ import { useEffect, useRef } from "react";
 import type { Destination, PlannerState, RouteEstimate } from "../../../domain/types";
 import { resolveDestinationCoordinates } from "../../../lib/geoFallback";
 
+function escapeHtml(raw: string): string {
+  return raw
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 export function MapCanvas({
   destination,
   planner,
@@ -25,6 +34,12 @@ export function MapCanvas({
 
   const hasOrigin = originLat !== null && originLng !== null && Number.isFinite(originLat) && Number.isFinite(originLng);
   const hasDest = destLat !== null && destLng !== null && Number.isFinite(destLat) && Number.isFinite(destLng);
+
+  const destName = destination.name;
+  const destAddress = destination.address || destination.region || "위치 정보";
+  const departureName = planner.departure;
+  const routeDuration = route?.duration ?? null;
+  const routeDistance = route?.distance ?? null;
 
   useEffect(() => {
     const container = mapContainerRef.current;
@@ -60,15 +75,16 @@ export function MapCanvas({
     // 1. 내 위치 (출발지) 마커
     if (hasOrigin) {
       boundsPoints.push([originLat!, originLng!]);
+      const safeDeparture = escapeHtml(planner.departure);
 
       const originIcon = L.divIcon({
         className: "custom-origin-pin",
         html: `
           <div style="position: relative; display: flex; flex-direction: column; align-items: center;">
-            <div style="background: #2f6b64; color: white; padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; white-space: nowrap; box-shadow: 0 4px 12px rgba(0,0,0,0.3); border: 1.5px solid white; margin-bottom: 2px;">
-              📍 내 출발지 (${planner.departure})
+            <div style="background: #2f6b64; color: white; padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; white-space: nowrap; box-shadow: 0 4px 12px rgba(0,0,0,0.3); border: 1.5px solid white; margin-bottom: 2px;">
+              출발 · ${safeDeparture}
             </div>
-            <div style="width: 16px; height: 16px; background: #2f6b64; border: 3px solid white; border-radius: 50%; box-shadow: 0 0 10px rgba(47,107,100,0.8);"></div>
+            <div style="width: 14px; height: 14px; background: #2f6b64; border: 3px solid white; border-radius: 50%; box-shadow: 0 2px 8px rgba(0,0,0,0.35);"></div>
           </div>
         `,
         iconSize: [120, 42],
@@ -77,21 +93,27 @@ export function MapCanvas({
 
       L.marker([originLat!, originLng!], { icon: originIcon })
         .addTo(map)
-        .bindPopup(`<b>출발지: ${planner.departure}</b><br>현재 설정된 출발 위치입니다.`);
+        .bindPopup(`<b>출발지: ${safeDeparture}</b><br>현재 설정된 출발 위치입니다.`, {
+          maxWidth: 220,
+          autoPanPaddingTopLeft: L.point(24, 80),
+          autoPanPaddingBottomRight: L.point(72, 220),
+        });
     }
 
     // 2. 관측지 (목적지) 마커
     if (hasDest) {
       boundsPoints.push([destLat!, destLng!]);
+      const safeDestName = escapeHtml(destination.name);
+      const safeDestAddr = escapeHtml(destination.address || destination.region || "위치 정보");
 
       const destIcon = L.divIcon({
         className: "custom-dest-pin",
         html: `
           <div style="position: relative; display: flex; flex-direction: column; align-items: center;">
-            <div style="background: #0b1c2a; color: #f0cf8b; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,0.4); border: 1.5px solid #d9a64f; margin-bottom: 2px;">
-              ⭐ ${destination.name}
+            <div style="background: #0b1c2a; color: #f0cf8b; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 700; white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,0.4); border: 1.5px solid #d9a64f; margin-bottom: 2px;">
+              ${safeDestName}
             </div>
-            <div style="width: 20px; height: 20px; background: #d9a64f; border: 3px solid #0b1c2a; border-radius: 50%; box-shadow: 0 0 12px rgba(217,166,79,0.9);"></div>
+            <div style="width: 18px; height: 18px; background: #d9a64f; border: 3px solid #0b1c2a; border-radius: 50%; box-shadow: 0 2px 8px rgba(0,0,0,0.45);"></div>
           </div>
         `,
         iconSize: [140, 46],
@@ -100,7 +122,11 @@ export function MapCanvas({
 
       const destMarker = L.marker([destLat!, destLng!], { icon: destIcon })
         .addTo(map)
-        .bindPopup(`<b>⭐ ${destination.name}</b><br>${destination.address || destination.region || "위치 정보"}`);
+        .bindPopup(`<b>${safeDestName}</b><br>${safeDestAddr}`, {
+          maxWidth: 220,
+          autoPanPaddingTopLeft: L.point(24, 80),
+          autoPanPaddingBottomRight: L.point(72, 220),
+        });
 
       try {
         destMarker.openPopup();
@@ -124,8 +150,8 @@ export function MapCanvas({
         }
       ).addTo(map);
 
-      if (route) {
-        polyline.bindTooltip(`예상 소요: ${route.duration} (${route.distance})`, {
+      if (routeDuration && routeDistance) {
+        polyline.bindTooltip(`예상 소요: ${routeDuration} (${routeDistance})`, {
           sticky: true,
           className: "route-tooltip",
         });
@@ -182,12 +208,17 @@ export function MapCanvas({
       map.remove();
       mapInstanceRef.current = null;
     };
-  }, [destination, planner, hasOrigin, hasDest, originLat, originLng, destLat, destLng, route]);
+  }, [destination.id, destName, destAddress, departureName, hasOrigin, hasDest, originLat, originLng, destLat, destLng, routeDuration, routeDistance]);
+
+  const prefersReducedMotion = () =>
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const fitAll = () => {
     if (!mapInstanceRef.current || !hasOrigin || !hasDest) return;
     const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
     const bottomOffset = isMobile ? Math.round(window.innerHeight * 0.36 + 66) : 60;
+    const animate = !prefersReducedMotion();
 
     mapInstanceRef.current.fitBounds(
       L.latLngBounds([
@@ -199,12 +230,12 @@ export function MapCanvas({
             paddingTopLeft: L.point(30, 80),
             paddingBottomRight: L.point(30, bottomOffset),
             maxZoom: 13,
-            animate: true,
+            animate,
           }
         : {
             padding: [60, 60],
             maxZoom: 13,
-            animate: true,
+            animate,
           }
     );
   };
@@ -213,14 +244,15 @@ export function MapCanvas({
     if (!mapInstanceRef.current || !hasOrigin) return;
     const map = mapInstanceRef.current;
     const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
+    const animate = !prefersReducedMotion();
     if (isMobile) {
       const bottomOffset = Math.round(window.innerHeight * 0.36 + 66);
       const point = map.project([originLat!, originLng!], 14);
       const adjustedPoint = L.point(point.x, point.y + bottomOffset / 2);
       const adjustedLatLng = map.unproject(adjustedPoint, 14);
-      map.flyTo([adjustedLatLng.lat, adjustedLatLng.lng], 14, { duration: 0.8 });
+      map.flyTo([adjustedLatLng.lat, adjustedLatLng.lng], 14, { animate, duration: animate ? 0.6 : 0 });
     } else {
-      map.flyTo([originLat!, originLng!], 14, { duration: 0.8 });
+      map.flyTo([originLat!, originLng!], 14, { animate, duration: animate ? 0.6 : 0 });
     }
   };
 
@@ -228,14 +260,15 @@ export function MapCanvas({
     if (!mapInstanceRef.current || !hasDest) return;
     const map = mapInstanceRef.current;
     const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
+    const animate = !prefersReducedMotion();
     if (isMobile) {
       const bottomOffset = Math.round(window.innerHeight * 0.36 + 66);
       const point = map.project([destLat!, destLng!], 14);
       const adjustedPoint = L.point(point.x, point.y + bottomOffset / 2);
       const adjustedLatLng = map.unproject(adjustedPoint, 14);
-      map.flyTo([adjustedLatLng.lat, adjustedLatLng.lng], 14, { duration: 0.8 });
+      map.flyTo([adjustedLatLng.lat, adjustedLatLng.lng], 14, { animate, duration: animate ? 0.6 : 0 });
     } else {
-      map.flyTo([destLat!, destLng!], 14, { duration: 0.8 });
+      map.flyTo([destLat!, destLng!], 14, { animate, duration: animate ? 0.6 : 0 });
     }
   };
 

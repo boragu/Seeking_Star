@@ -1,20 +1,18 @@
-import { Sparkle } from "@phosphor-icons/react";
 import { Skeleton } from "../../../components/ui/Skeleton";
 import { NearbyPlaceList } from "./NearbyPlaceList";
 
 export function JourneyDetailSkeleton() {
   return (
-    <div className="space-y-6" aria-busy="true" aria-label="여정 상세 정보 로딩 중">
+    <div className="space-y-6 overflow-x-hidden" aria-busy="true" aria-label="여정 상세 정보 로딩 중">
       {/* 상단 헤딩 스켈레톤 */}
       <div className="mt-6 space-y-2">
-        <div className="flex items-center gap-2">
-          <Skeleton className="h-8 w-64" />
-          <span className="flex items-center gap-1 text-[11px] text-teal font-medium">
-            <Sparkle size={13} className="animate-spin" />
-            <span>여정 데이터 분석 중…</span>
+        <div className="flex flex-wrap items-center gap-2">
+          <Skeleton className="h-8 w-full max-w-64" />
+          <span className="text-[11px] font-medium text-teal" role="status" aria-live="polite">
+            여정 정보를 정리하고 있어요
           </span>
         </div>
-        <Skeleton className="h-4 w-96" />
+        <Skeleton className="h-4 w-full max-w-96" />
       </div>
 
       {/* AI 브리핑 카드 스켈레톤 */}

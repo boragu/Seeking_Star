@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
-import { BellRinging, Sparkle, WarningCircle } from "@phosphor-icons/react";
-import { AiBadge } from "../../../components/ui/AiBadge";
+import { BellRinging } from "@phosphor-icons/react";
 import { MarkdownText } from "../../../components/ui/MarkdownText";
 import { Skeleton } from "../../../components/ui/Skeleton";
 import type { Destination, PlannerState } from "../../../domain/types";
@@ -65,18 +64,16 @@ export function AiAlertPreviewCard({
         <div className="flex items-center gap-2">
           <BellRinging size={16} weight="fill" className="text-teal" />
           <h4 className="font-display text-[13px] font-bold text-ink">
-            AI 맞춤 출발 알림 미리보기
+            출발 알림 미리보기
           </h4>
         </div>
-        <AiBadge label="AI 알림" variant="teal" />
       </div>
 
       <div className="mt-3">
         {isLoading ? (
           <div className="space-y-2.5 py-1">
-            <div className="flex items-center gap-2 text-[11px] text-teal font-medium">
-              <Sparkle size={13} className="text-teal animate-spin" />
-              <span>실시간 천문 골든타임 기반 맞춤 알림 메시지를 작성 중입니다…</span>
+            <div className="text-[11px] font-medium text-teal" role="status" aria-live="polite">
+              관측 시간대 기준 알림 문구를 작성하고 있어요
             </div>
             <div className="rounded border border-teal/20 bg-white/70 p-3 shadow-xs space-y-2">
               <Skeleton className="h-3 w-40 rounded" />
@@ -86,8 +83,8 @@ export function AiAlertPreviewCard({
           </div>
         ) : alertText ? (
           <div className="rounded border border-teal/25 bg-white/80 p-3 shadow-xs">
-            <div className="flex items-center gap-1.5 text-[10px] font-bold text-teal mb-1">
-              <span>🔔 [별보러간다] 골든타임 출발 알림</span>
+            <div className="mb-1 flex items-center gap-1.5 text-[10px] font-bold text-teal">
+              <span>[별보러간다] 출발 전 알림</span>
             </div>
             <MarkdownText
               content={alertText}

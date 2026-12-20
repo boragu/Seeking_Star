@@ -20,7 +20,7 @@ export function JourneyTimeline({ stops }: { stops: TimelineStop[] }) {
             className="relative grid grid-rows-[30px_22px_auto] justify-items-center text-center max-md:mb-4 max-md:grid-cols-[36px_1fr] max-md:grid-rows-none max-md:justify-items-start max-md:text-left"
             key={`${stop.time}-${stop.title}-${index}`}
           >
-            <time className={cn("font-display text-lg font-bold max-md:col-start-2", isDestination ? "text-rust" : "text-teal")}>
+            <time className={cn("font-display text-lg font-bold tabular-nums max-md:col-start-2", isDestination ? "text-rust" : "text-teal")}>
               {stop.time}
             </time>
             <i
@@ -31,7 +31,7 @@ export function JourneyTimeline({ stops }: { stops: TimelineStop[] }) {
             />
             <div className="mt-3 max-md:col-start-2 max-md:mt-1">
               {stop.tag && (
-                <span className="inline-block rounded bg-stone-100 px-1.5 py-0.5 text-[9px] font-bold text-stone-600 mb-1 border border-stone-200">
+                <span className="mb-1 inline-block rounded border border-stone-200 bg-stone-100 px-1.5 py-0.5 text-[10px] font-bold text-stone-600">
                   {stop.tag}
                 </span>
               )}

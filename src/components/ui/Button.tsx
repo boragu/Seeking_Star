@@ -11,7 +11,7 @@ const variants: Record<ButtonVariant, string> = {
 };
 
 export const buttonClass = (variant: ButtonVariant = "primary", className?: string) => cn(
-  "inline-flex min-h-12 items-center justify-center gap-2.5 border px-5 text-[13px] font-bold tracking-[-.01em] transition duration-200 hover:-translate-y-px focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold disabled:pointer-events-none disabled:opacity-45",
+  "inline-flex min-h-12 items-center justify-center gap-2.5 border px-5 text-[13px] font-bold tracking-[-.01em] transition-[transform,background-color,border-color,color,opacity] duration-150 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold disabled:pointer-events-none disabled:opacity-45",
   variants[variant],
   className,
 );

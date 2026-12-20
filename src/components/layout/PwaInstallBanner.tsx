@@ -13,11 +13,21 @@ export function PwaInstallBanner() {
   useEffect(() => {
     const isDismissed = sessionStorage.getItem(DISMISS_KEY) === "true";
     if (!isDismissed && isInstallable && !isStandalone) {
-      // Show after a short delay for smooth entrance
       const timer = setTimeout(() => setDismissed(false), 1500);
       return () => clearTimeout(timer);
     }
   }, [isInstallable, isStandalone]);
+
+  useEffect(() => {
+    if (!showIOSGuide) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setShowIOSGuide(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [showIOSGuide]);
 
   if (dismissed || isStandalone || !isInstallable) {
     return null;
@@ -54,7 +64,7 @@ export function PwaInstallBanner() {
               별보러간다 앱으로 설치
             </div>
             <p className="mt-0.5 truncate text-[11px] text-cream/70">
-              홈 화면에 추가하여 더 빠르고 편리하게 이용하세요.
+              홈 화면에 추가해 바로 열 수 있습니다.
             </p>
           </div>
 
@@ -79,18 +89,25 @@ export function PwaInstallBanner() {
       </div>
 
       {showIOSGuide && (
-        <div className="fixed inset-0 z-[100] flex items-end justify-center bg-black/70 p-4 backdrop-blur-sm sm:items-center">
-          <div className="w-full max-w-md rounded-2xl border border-cream/15 bg-ink p-6 text-cream shadow-2xl animate-fade-in">
+        <div
+          className="fixed inset-0 z-[100] flex items-end justify-center bg-black/70 p-4 backdrop-blur-sm sm:items-center"
+          onClick={() => setShowIOSGuide(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="ios-install-title"
+        >
+          <div
+            className="w-full max-w-md rounded-2xl border border-cream/15 bg-ink p-6 text-cream shadow-2xl animate-fade-in"
+            onClick={(event) => event.stopPropagation()}
+          >
             <div className="flex items-start justify-between">
-              <div className="flex items-center gap-2">
-                <span className="grid size-8 place-items-center rounded-lg bg-gold/20 text-gold-light">
-                  <Export size={18} weight="bold" />
-                </span>
-                <h3 className="font-display text-lg font-bold">iOS 홈 화면에 추가하기</h3>
-              </div>
+              <h3 id="ios-install-title" className="font-display text-lg font-bold">
+                iOS 홈 화면에 추가하기
+              </h3>
               <button
-                className="grid size-7 place-items-center rounded-lg text-cream/50 hover:text-cream"
+                className="grid size-8 place-items-center rounded-lg text-cream/60 transition-colors hover:bg-white/10 hover:text-cream"
                 onClick={() => setShowIOSGuide(false)}
+                aria-label="iOS 설치 안내 닫기"
                 type="button"
               >
                 <X size={18} />

@@ -5,12 +5,16 @@ import { Metric } from "../../../components/ui/Metric";
 import { Skeleton } from "../../../components/ui/Skeleton";
 import type { Destination, PlannerState, RouteEstimate } from "../../../domain/types";
 import { addMinutesToTime } from "../../../lib/currentContext";
+import type { RankedDestination } from "../../../lib/recommendationEngine";
+import { cn } from "../../../lib/cn";
 
 export function RoutePanel({
   navigate,
   planner,
   destination,
   route,
+  candidates = [],
+  onSelectCandidate,
   isMobileSheet = false,
   requestCurrentLocation,
   locationFeedback,
@@ -19,12 +23,15 @@ export function RoutePanel({
   planner: PlannerState;
   destination: Destination;
   route: RouteEstimate | null;
+  candidates?: RankedDestination[];
+  onSelectCandidate?: (id: string) => void;
   isMobileSheet?: boolean;
   requestCurrentLocation?: () => void;
   locationFeedback?: { status: string; message: string };
 }) {
   const isLocating = locationFeedback?.status === "loading";
   const arrival = route ? addMinutesToTime(planner.time, route.durationMinutes) : null;
+  const quickCandidates = candidates.slice(0, 5);
 
   return (
     <aside
@@ -36,12 +43,40 @@ export function RoutePanel({
     >
       {!isMobileSheet && (
         <button
-          className="mb-6 flex min-h-8 items-center gap-2 text-[12px] text-cream/60 transition hover:text-cream"
+          className="mb-5 flex min-h-8 items-center gap-2 text-[12px] text-cream/65 transition-colors hover:text-cream"
           onClick={() => navigate("/planner")}
           type="button"
         >
           <ArrowLeft /> 관측지 목록으로
         </button>
+      )}
+
+      {/* 후보 빠른 전환 스위처 (지도 내 경로 비교) */}
+      {quickCandidates.length > 1 && onSelectCandidate && (
+        <div className="mb-4">
+          <div className="mb-1.5 text-[10px] font-medium text-cream/55">후보 경로 비교</div>
+          <div className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+            {quickCandidates.map((item, idx) => {
+              const active = item.id === destination.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => onSelectCandidate(item.id)}
+                  className={cn(
+                    "shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors",
+                    active
+                      ? "border-gold bg-gold text-ink font-bold"
+                      : "border-cream/20 bg-white/5 text-cream/75 hover:border-cream/40 hover:text-cream"
+                  )}
+                >
+                  <span className="tabular-nums">{idx + 1}.</span> {item.name}
+                </button>
+              );
+            })}
+          </div>
+        </div>
       )}
 
       <div className="flex items-start justify-between gap-3">
@@ -54,11 +89,11 @@ export function RoutePanel({
             type="button"
             onClick={requestCurrentLocation}
             disabled={isLocating}
-            className="mt-2 shrink-0 flex items-center gap-1 rounded-full border border-cream/20 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-cream/80 hover:bg-white/10 hover:text-gold-light transition cursor-pointer disabled:opacity-50"
+            className="mt-2 shrink-0 flex items-center gap-1 rounded-full border border-cream/20 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-cream/80 transition-colors hover:bg-white/10 hover:text-gold-light cursor-pointer disabled:opacity-50"
             title="현재 내 위치로 재계산"
           >
             <Crosshair size={14} className={isLocating ? "animate-spin text-teal" : ""} />
-            <span>{isLocating ? "위치 확인 중…" : "내 위치"}</span>
+            <span>{isLocating ? "위치 확인 중" : "내 위치"}</span>
           </button>
         )}
       </div>
@@ -74,7 +109,7 @@ export function RoutePanel({
             <strong className="text-[12px]">예상 이동 소요</strong>
           </div>
           {planner.locationSource === "device" && (
-            <span className="text-[10px] text-teal-300">실시간 GPS 반영</span>
+            <span className="text-[10px] text-teal-300">현재 위치 반영</span>
           )}
         </div>
 
@@ -90,26 +125,26 @@ export function RoutePanel({
         ) : route ? (
           <>
             <div className="flex items-end justify-between gap-4">
-              <strong className="font-display text-[28px] text-cream md:text-[30px]">{route.duration}</strong>
-              {arrival && <span className="pb-1 text-[12px] text-gold-light">{arrival} 도착 예상</span>}
+              <strong className="font-display text-[28px] tabular-nums text-cream md:text-[30px]">{route.duration}</strong>
+              {arrival && <span className="pb-1 text-[12px] tabular-nums text-gold-light">{arrival} 도착 예상</span>}
             </div>
-            <p className="mt-1.5 flex items-center gap-2 text-[11px] text-cream/70">
+            <p className="mt-1.5 flex items-center gap-2 text-[11px] tabular-nums text-cream/70">
               <Car /> {route.distance}
             </p>
-            <small className="mt-2.5 block text-[10px] leading-4 text-cream/45">
-              {route.note} (실제 도로·교통 상황에 따라 차이가 발생할 수 있습니다)
+            <small className="mt-2.5 block text-[10px] leading-4 text-cream/55">
+              {route.note} (실제 도로·교통 상황에 따라 차이가 날 수 있습니다)
             </small>
           </>
         ) : (
-          <div className="rounded-lg bg-white/5 p-3.5 border border-cream/12">
-            <p className="text-[11px] leading-relaxed text-cream/75 mb-2.5">
-              출발 위치 좌표가 설정되지 않았습니다. 현재 계신 위치를 확인하여 정확한 이동 시간과 거리를 계산합니다.
+          <div className="rounded-lg border border-cream/12 bg-white/5 p-3.5">
+            <p className="mb-2.5 text-[11px] leading-relaxed text-cream/75">
+              출발 위치 좌표가 설정되지 않았습니다. 현재 위치를 확인해 예상 이동 시간과 거리를 계산하세요.
             </p>
             {requestCurrentLocation && (
               <button
                 type="button"
                 onClick={requestCurrentLocation}
-                className="w-full flex items-center justify-center gap-2 rounded-lg bg-teal py-2 text-[12px] font-bold text-white hover:bg-teal/80 transition"
+                className="flex w-full items-center justify-center gap-2 rounded-lg bg-teal py-2 text-[12px] font-bold text-white transition-colors hover:bg-teal/85"
               >
                 <Crosshair size={16} /> 현재 위치로 시간·거리 계산하기
               </button>
@@ -123,7 +158,13 @@ export function RoutePanel({
           dark
           icon={TrendDown}
           label="한적도 지수"
-          value={destination.calm === null ? "한적 (비과밀)" : `${destination.calm}점`}
+          value={
+            destination.calm !== null
+              ? `${destination.calm}점`
+              : destination.concentrationRate !== null
+              ? `${Math.round(100 - destination.concentrationRate)}점`
+              : "집계 없음"
+          }
         />
         <Metric
           dark
@@ -133,13 +174,13 @@ export function RoutePanel({
         />
       </div>
 
-      <p className="mt-4 flex items-start gap-2 text-[11px] leading-5 text-cream/55">
+      <p className="mt-4 flex items-start gap-2 text-[11px] leading-5 text-cream/60">
         <MapPin className="mt-0.5 shrink-0 text-[#8ec0b2]" />
         {destination.address || `${destination.latitude ?? "—"}, ${destination.longitude ?? "—"}`}
       </p>
 
-      <div className="mt-5 pb-6 hidden md:block">
-        <Button className="w-full h-11" variant="night" onClick={() => navigate("/trips")}>
+      <div className="mt-5 pb-4">
+        <Button className="h-11 w-full" variant="night" onClick={() => navigate("/trips")}>
           여정 확인 및 저장 <ArrowRight />
         </Button>
       </div>

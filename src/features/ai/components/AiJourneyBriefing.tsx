@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowClockwise, CheckCircle, Clock, Sparkle, UserCheck, WarningCircle } from "@phosphor-icons/react";
-import { AiBadge } from "../../../components/ui/AiBadge";
+import { ArrowClockwise, CheckCircle, Clock, UserCheck, WarningCircle } from "@phosphor-icons/react";
 import { MarkdownText } from "../../../components/ui/MarkdownText";
 import { Skeleton } from "../../../components/ui/Skeleton";
 import type { Destination, PlannerState } from "../../../domain/types";
@@ -79,13 +78,9 @@ export function AiJourneyBriefing({
     <div className="mt-4 border border-line bg-paper/60 p-4">
       <div className="flex items-center justify-between border-b border-line/60 pb-2.5 max-sm:flex-wrap max-sm:gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1.5">
-            <Sparkle size={18} weight="fill" className="text-teal" />
-            <h3 className="font-display text-[14px] font-bold text-ink">
-              맞춤 여정 브리핑
-            </h3>
-          </div>
-          <AiBadge label="AI 브리핑" variant="teal" />
+          <h3 className="font-display text-[14px] font-bold text-ink">
+            맞춤 여정 브리핑
+          </h3>
         </div>
 
         <div className="flex items-center gap-2">
@@ -109,9 +104,8 @@ export function AiJourneyBriefing({
       <div className="mt-3 min-h-[44px]">
         {isLoading ? (
           <div className="space-y-2.5 py-1">
-            <div className="flex items-center gap-2 text-[11px] text-teal font-medium">
-              <Sparkle size={14} className="text-teal animate-spin" />
-              <span>AI 모델이 맞춤 여정 브리핑을 작성하고 있습니다…</span>
+            <div className="text-[11px] font-medium text-teal" role="status" aria-live="polite">
+              맞춤 여정 브리핑을 정리하고 있어요
             </div>
             <div className="space-y-1.5">
               <Skeleton className="h-3.5 w-full rounded" />
@@ -123,7 +117,7 @@ export function AiJourneyBriefing({
           <div className="flex items-center justify-between rounded border border-line/60 bg-white/50 p-2.5 text-[11px] text-stone-600">
             <div className="flex items-center gap-2">
               <WarningCircle size={16} className="text-rust shrink-0" />
-              <span>AI 서버 응답이 지연되었습니다.</span>
+              <span>AI 브리핑을 불러올 수 없습니다.</span>
             </div>
             <button
               type="button"
@@ -136,7 +130,7 @@ export function AiJourneyBriefing({
         ) : (
           <MarkdownText
             content={llmText || ""}
-            className="text-[12px] font-normal leading-relaxed text-ink"
+            className="text-[13px] font-normal leading-relaxed text-ink"
           />
         )}
       </div>

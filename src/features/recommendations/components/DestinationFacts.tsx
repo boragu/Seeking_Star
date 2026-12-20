@@ -2,11 +2,11 @@ import { Car, SealCheck, Tent, TrendDown } from "@phosphor-icons/react";
 import { Metric } from "../../../components/ui/Metric";
 import type { RankedDestination } from "../../../lib/recommendationEngine";
 
-const show = (value: number | string | null, suffix = "", fallback = "한적 (비과밀)") =>
+const show = (value: number | string | null, suffix = "", fallback = "집계 없음") =>
   value === null || value === "" ? fallback : `${value}${suffix}`;
 
 const formatDate = (dateStr: string | null | undefined) => {
-  if (!dateStr) return "실시간 예측";
+  if (!dateStr) return "기준일 미제공";
   const cleaned = dateStr.replace(/[^0-9]/g, "");
   if (cleaned.length === 8) {
     return `${cleaned.slice(0, 4)}.${cleaned.slice(4, 6)}.${cleaned.slice(6, 8)}`;
@@ -16,7 +16,7 @@ const formatDate = (dateStr: string | null | undefined) => {
 
 export function DestinationFacts({ destination }: { destination: RankedDestination }) {
   const facts = [
-    { icon: TrendDown, label: "한적도 지수", value: show(destination.calm, "점", "한적 (비과밀)") },
+    { icon: TrendDown, label: "한적도 지수", value: show(destination.calm, "점", "집계 없음") },
     {
       icon: Car,
       label: "출발지 거리",

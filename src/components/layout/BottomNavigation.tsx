@@ -22,19 +22,19 @@ export function BottomNavigation({ path, navigate }: { path: AppPath; navigate: 
           <div key={item.path} className="flex flex-1 items-center">
             <button
               className={cn(
-                "relative flex min-h-[64px] flex-1 flex-col items-center justify-center gap-1 text-[10px] font-medium transition active:scale-95",
+                "relative flex min-h-[64px] flex-1 flex-col items-center justify-center gap-1 text-[10px] font-medium transition-[transform,color] duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-gold",
                 isCurrent
                   ? "text-gold-light font-semibold"
                   : isPassed
                     ? "text-cream/70"
-                    : "text-cream/40 hover:text-cream/60"
+                    : "text-cream/45 hover:text-cream/70"
               )}
               aria-current={isCurrent ? "page" : undefined}
               onClick={() => navigate(item.path)}
               type="button"
             >
               {isCurrent && (
-                <i className="absolute inset-x-3 top-0 h-[2px] rounded-b-full bg-gold shadow-[0_0_8px_rgba(212,175,55,0.6)]" />
+                <i className="absolute inset-x-3 top-0 h-[2px] rounded-b-full bg-gold" />
               )}
               <div className="relative">
                 <item.icon
@@ -42,7 +42,7 @@ export function BottomNavigation({ path, navigate }: { path: AppPath; navigate: 
                   weight={isCurrent ? "fill" : isPassed ? "duotone" : "regular"}
                 />
                 {hasSavedBadge && (
-                  <span className="absolute -right-2.5 -top-1.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-gold px-1 text-[9px] font-bold text-ink shadow-[0_0_6px_rgba(212,175,55,0.5)]">
+                  <span className="absolute -right-2.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-gold px-1 text-[10px] font-bold tabular-nums text-ink">
                     {savedJourneys.length}
                   </span>
                 )}

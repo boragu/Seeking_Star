@@ -1,4 +1,4 @@
-import { ArrowRight, BookmarkSimple, CalendarBlank, CaretRight, Crosshair, MapPin } from "@phosphor-icons/react";
+import { ArrowRight, CalendarBlank, CaretRight, Crosshair, MapPin } from "@phosphor-icons/react";
 import type { Navigate } from "../app/navigation";
 import { useApp } from "../app/AppContext";
 import { AppHeader } from "../components/layout/AppHeader";
@@ -17,7 +17,13 @@ export function LandingPage({ navigate }: { navigate: Navigate }) {
   } = useApp();
 
   return (
-    <div className="min-h-screen bg-ink text-cream pb-20 md:pb-0">
+    <div className="min-h-[100dvh] bg-ink text-cream pb-20 md:pb-0">
+      <a
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-gold focus:px-4 focus:py-3 focus:text-ink"
+        href="#main-content"
+      >
+        본문으로 건너뛰기
+      </a>
       <AppHeader path="/" navigate={navigate} />
       <main id="main-content" className="hero-art relative min-h-[calc(100vh-132px)] overflow-hidden max-md:min-h-[calc(100dvh-62px)]">
         <div className="star-haze pointer-events-none absolute inset-0" />
@@ -55,31 +61,15 @@ export function LandingPage({ navigate }: { navigate: Navigate }) {
             <Button variant="ghost" className="border-cream/28 text-cream" onClick={() => navigate("/map")}>
               지도 둘러보기
             </Button>
-            <Button
-              variant="ghost"
-              className="border-cream/28 text-cream flex items-center gap-1.5"
-              onClick={() => navigate("/trips")}
-            >
-              <BookmarkSimple size={16} weight={savedJourneys.length > 0 ? "fill" : "regular"} className={savedJourneys.length > 0 ? "text-gold" : ""} />
-              저장한 여정
-              {savedJourneys.length > 0 && (
-                <span className="rounded-full bg-gold/20 px-1.5 py-0.2 text-[11px] font-semibold text-gold-light">
-                  {savedJourneys.length}
-                </span>
-              )}
-            </Button>
           </div>
 
           {/* 저장된 여정 바로가기 카드 (저장된 여정이 있을 때 노출) */}
           {savedJourneys.length > 0 && (
-            <div className="mt-8 max-w-[690px] rounded-xl border border-gold/30 bg-[#071926cc] p-4.5 backdrop-blur-md shadow-[0_4px_20px_rgba(0,0,0,0.35)] transition hover:border-gold/50">
+            <div className="mt-8 max-w-[690px] rounded-xl border border-gold/30 bg-[#071926cc] p-4.5 backdrop-blur-md shadow-[0_4px_20px_rgba(0,0,0,0.35)] transition-colors hover:border-gold/50">
               <div className="flex items-center justify-between border-b border-cream/10 pb-3">
                 <div className="flex items-center gap-2">
-                  <span className="flex h-6 w-6 items-center justify-center rounded-md bg-gold/20 text-gold-light">
-                    <BookmarkSimple size={15} weight="fill" />
-                  </span>
                   <span className="text-[13px] font-bold text-cream">저장된 관측 여정</span>
-                  <span className="rounded-full bg-gold/15 px-2 py-0.5 text-[11px] font-semibold text-gold-light">
+                  <span className="rounded-full bg-gold/15 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-gold-light">
                     {savedJourneys.length}개 보관 중
                   </span>
                 </div>
