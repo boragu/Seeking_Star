@@ -100,19 +100,28 @@ export async function sendTestNotification(
   timingLabel?: string,
   plannerDeparture?: string
 ): Promise<boolean> {
-  const target = destination?.name || "영월 별마로 천문대";
+  if (!destination) return false;
+
+  const target = destination.name;
   const timing = timingLabel || "30분";
-  const calmVal = destination?.calm ?? 82;
-  const distanceStr = destination?.distanceKm ? ` (${destination.distanceKm.toFixed(1)}km)` : "";
+  const calmVal =
+    destination.calm ??
+    (destination.concentrationRate !== null
+      ? Math.round(100 - destination.concentrationRate)
+      : null);
+  const distanceStr =
+    destination.distanceKm !== null ? ` (${destination.distanceKm.toFixed(1)}km)` : "";
   const departureName = plannerDeparture || "출발지";
 
-  const title = `✨ [별보러간다] ${target} 출발 ${timing} 전 혼잡도 알림`;
+  const title = `[별보러간다] ${target} 출발 ${timing} 전 혼잡도 알림`;
   let body = "";
 
-  if (calmVal >= 75) {
-    body = `${departureName} 기준 이동 소요시간${distanceStr} 정상. 현재 한적도 ${calmVal}점으로 야간 방문객 집중 없이 쾌적하게 관측할 수 있습니다!`;
+  if (calmVal === null) {
+    body = `${departureName} 출발 예정${distanceStr}. 현재 이 장소의 혼잡도 집계 수치는 제공되지 않습니다. 출발 전 현장 상황을 확인하세요.`;
+  } else if (calmVal >= 75) {
+    body = `${departureName} 출발 예정${distanceStr}. 현재 한적도 ${calmVal}점으로 방문객 집중이 적은 편입니다.`;
   } else if (calmVal >= 50) {
-    body = `현재 한적도 ${calmVal}점(보통). 주차 및 진입로 여유가 있으니 출발 일정에 맞추어 서행 운전하세요.`;
+    body = `현재 한적도 ${calmVal}점(보통). 주차 및 진입로 상황에 맞춰 서행 운전하세요.`;
   } else {
     body = `현재 한적도 ${calmVal}점(집중도 높음). 산간 도로 정체가 예상되니 심야 시간 분산 도착을 권장합니다.`;
   }

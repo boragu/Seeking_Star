@@ -6,7 +6,7 @@ const show = (value: number | string | null, suffix = "", fallback = "집계 없
   value === null || value === "" ? fallback : `${value}${suffix}`;
 
 const formatDate = (dateStr: string | null | undefined) => {
-  if (!dateStr) return "혼잡 예측 기준";
+  if (!dateStr) return "기준일 미제공";
   const cleaned = dateStr.replace(/[^0-9]/g, "");
   if (cleaned.length === 8) {
     return `${cleaned.slice(0, 4)}.${cleaned.slice(4, 6)}.${cleaned.slice(6, 8)}`;

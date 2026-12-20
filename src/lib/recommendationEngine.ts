@@ -100,8 +100,11 @@ export function scoreDestination(
 
   // 3. 인근 캠핑/차박 편의 (인원수 맞춤 보너스)
   if (destination.nearbyCampgrounds && destination.nearbyCampgrounds.length > 0) {
-    const closestKm = Math.min(...destination.nearbyCampgrounds.map((c) => c.distanceKm ?? 20));
-    const proximityBonus = closestKm <= 5 ? 12 : closestKm <= 10 ? 6 : 0;
+    const validDistances = destination.nearbyCampgrounds
+      .map((c) => c.distanceKm)
+      .filter((d): d is number => typeof d === "number" && Number.isFinite(d));
+    const closestKm = validDistances.length > 0 ? Math.min(...validDistances) : null;
+    const proximityBonus = closestKm !== null ? (closestKm <= 5 ? 12 : closestKm <= 10 ? 6 : 0) : 0;
     const capacityBonus = (preferences.people === "3" || preferences.people === "4") ? 10 : 0;
     breakdown.camping = Math.round(clamp(60 + Math.min(5, destination.nearbyCampgrounds.length) * 6 + proximityBonus + capacityBonus));
   }
@@ -116,11 +119,9 @@ export function scoreDestination(
   if (destination.cloud !== null) breakdown.sky = Math.round(clamp(100 - destination.cloud));
   if (destination.parkingMinutes !== null) breakdown.parking = Math.round(clamp(100 - destination.parkingMinutes * 2));
 
-  // 5. 무장애 편의시설 점수
+  // 5. 무장애 편의시설 점수 (공공데이터에 값이 있을 때만 반영)
   if (destination.accessible !== null && destination.accessible !== undefined) {
     breakdown.accessibility = destination.accessible ? 100 : 25;
-  } else if (preferences.accessibility) {
-    breakdown.accessibility = 50;
   }
 
   const available = (Object.entries(breakdown) as [ScoreKey, number][]).filter(([key]) => (currentWeights[key] ?? 0) > 0);

@@ -40,7 +40,7 @@ export function SavedJourneyList({
         <p className="text-[13px] text-stone-600">
           총 <strong className="font-display font-bold tabular-nums text-teal">{items.length}개</strong>의 여정이 보관되어 있습니다.
         </p>
-        <span className="text-[11px] text-stone-400">카드를 누르면 상세 일정으로 전환됩니다.</span>
+        <span className="text-[11px] text-stone-500">아래 버튼으로 상세 일정을 열 수 있습니다.</span>
       </div>
 
       <div className="grid grid-cols-2 gap-4 max-md:grid-cols-1">

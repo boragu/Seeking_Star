@@ -217,11 +217,11 @@ export function generateObservationGuide(
   }
 
   return {
-    summary: `${destination.name}의 ${planner.date} 관측 환경: ${moonInfo.phaseIcon} ${moonInfo.phaseName}(월령 ${moonInfo.age}일)로 ${moonInfo.optimalViewingAdvice}`,
+    summary: `${destination.name}의 ${planner.date} 관측 환경: ${moonInfo.phaseName}(월령 ${moonInfo.age}일)로 ${moonInfo.optimalViewingAdvice}`,
     targetConstellation: seasonalInfo.targetConstellations,
     viewingDirection: seasonalInfo.milkyWayDirection,
     optimalTime: `${seasonalInfo.optimalTimeWindow} (${seasonalInfo.astronomicalTwilight})`,
-    moonCondition: `${moonInfo.phaseIcon} ${moonInfo.phaseName} · 광도율 ${moonInfo.illumination}% (${moonInfo.interferenceLabel})`,
+    moonCondition: `${moonInfo.phaseName} · 광도율 ${moonInfo.illumination}% (${moonInfo.interferenceLabel})`,
     cameraSetting,
     transportAdvice,
     peopleAdvice,
@@ -381,7 +381,11 @@ export async function requestAiAstrophotographyGuide(
   try {
     const moon = calculateMoonPhase(planner.date);
     const astro = calculateAstronomicalConditions(planner.date);
-    const calmScore = destination.calm ?? 75;
+    const calmScore =
+      destination.calm ??
+      (destination.concentrationRate !== null
+        ? Math.round(100 - destination.concentrationRate)
+        : null);
 
     const devicePrompt =
       deviceType === "smartphone"
@@ -399,10 +403,10 @@ export async function requestAiAstrophotographyGuide(
     const prompt = `[천문 및 환경 데이터]
 - 관측지: ${destination.name} (${destination.region})
 - 관측 일자: ${planner.date} (${planner.time} 기준)
-- 월령 위상: ${moon.phaseIcon} ${moon.phaseName} (월령 ${moon.age}일, 광도 ${moon.illumination}%, 간섭도 ${moon.interferenceLabel})
+- 월령 위상: ${moon.phaseName} (월령 ${moon.age}일, 광도 ${moon.illumination}%, 간섭도 ${moon.interferenceLabel})
 - 천문학적 박명/골든타임: ${astro.optimalTimeWindow} (${astro.astronomicalTwilight})
 - 주요 관측 대상/방향: ${astro.targetConstellations}, 은하수 방향: ${astro.milkyWayDirection}
-- 주변 광공해 차단 수준: 한적도 ${calmScore}점 기반 청정 고지대
+- 주변 광공해 차단 수준: ${calmScore !== null ? `한적도 ${calmScore}점` : "미제공"} (없는 수치를 임의로 추정하지 말 것)
 
 ${devicePrompt}
 
@@ -494,11 +498,11 @@ export async function requestAiAlertMessage(
   try {
     const moon = calculateMoonPhase(planner.date);
     const astro = calculateAstronomicalConditions(planner.date);
-    const travelMins = destination.travelMinutesEstimate ?? 60;
+    const travelMins = destination.travelMinutesEstimate;
 
-    const prompt = `[출발 조건 및 천문 골든타임 데이터]
+    const prompt = `[출발 조건 및 천문 관측 시간 데이터]
 - 출발지: ${planner.departure}
-- 목적지: ${destination.name} (소요시간: 편도 약 ${travelMins}분)
+- 목적지: ${destination.name} (소요시간: ${travelMins !== null ? `편도 약 ${travelMins}분` : "미제공"})
 - 관측 일자: ${planner.date}
 - 최적 관측 골든타임: ${astro.optimalTimeWindow}
 - 월령 상태: ${moon.phaseName} (달빛 간섭: ${moon.interferenceLabel})

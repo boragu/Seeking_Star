@@ -106,18 +106,6 @@ export function DestinationSpotlight({
           </Button>
         </div>
       </div>
-
-      {/* 모바일 하단 플로팅 단일 CTA */}
-      <div className="pointer-events-none fixed bottom-[calc(66px+14px+env(safe-area-inset-bottom))] left-1/2 z-[60] w-max max-w-[calc(100vw-32px)] -translate-x-1/2 md:hidden">
-        <button
-          type="button"
-          onClick={() => navigate("/map")}
-          className="pointer-events-auto inline-flex items-center justify-center gap-2 rounded-full border border-white/25 bg-rust px-5 py-2.5 text-[12px] font-bold text-white shadow-[0_8px_25px_rgba(185,95,49,0.45)] backdrop-blur-md transition-[transform,background-color] duration-150 hover:bg-[#a94f26] active:scale-95"
-        >
-          <span>별지도로 경로 확인</span>
-          <ArrowRight weight="bold" size={14} />
-        </button>
-      </div>
     </section>
   );
 }

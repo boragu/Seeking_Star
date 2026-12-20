@@ -122,10 +122,11 @@ export function AiCameraGuideCard({
             type="button"
             onClick={handleRefresh}
             disabled={isLoading}
-            className="p-1 text-stone-500 hover:text-teal disabled:opacity-50 transition cursor-pointer"
+            aria-label="촬영 가이드 다시 생성"
+            className="grid min-h-9 min-w-9 place-items-center rounded text-stone-500 transition-colors hover:bg-stone-100 hover:text-teal disabled:opacity-50 cursor-pointer"
             title="촬영 가이드 다시 생성"
           >
-            <ArrowClockwise size={14} className={isLoading ? "animate-spin text-teal" : ""} />
+            <ArrowClockwise size={15} className={isLoading ? "animate-spin text-teal" : ""} />
           </button>
         </div>
       </div>

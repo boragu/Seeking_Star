@@ -32,12 +32,16 @@ export function PlannerForm({
     setPlanner((state) => ({
       ...state,
       departure,
-      latitude: hub ? hub.latitude : (state.latitude ?? 37.5559),
-      longitude: hub ? hub.longitude : (state.longitude ?? 126.9723),
+      latitude: hub ? hub.latitude : null,
+      longitude: hub ? hub.longitude : null,
       locationAccuracy: null,
       locationSource: "manual",
     }));
   };
+  const missingManualCoords =
+    planner.locationSource === "manual" &&
+    planner.departure.trim().length > 0 &&
+    (planner.latitude === null || planner.longitude === null);
   const locationProblem = ["denied", "error", "unsupported"].includes(locationFeedback.status);
 
   const handleSubmit = () => {
@@ -83,9 +87,15 @@ export function PlannerForm({
         <Field
           label="출발지"
           hint={
-            <span className={cn("flex items-center gap-1.5", locationProblem ? "text-rust" : "text-teal")}>
-              {locationFeedback.status === "success" ? <SealCheck weight="fill" /> : <Info />} {locationFeedback.message}
-            </span>
+            missingManualCoords ? (
+              <span className="flex items-center gap-1.5 text-rust">
+                <Info /> 등록되지 않은 출발지입니다. 주요 도시/역(예: 서울역, 춘천, 원주)을 입력하거나 우측 GPS 버튼으로 현재 위치를 설정하세요.
+              </span>
+            ) : (
+              <span className={cn("flex items-center gap-1.5", locationProblem ? "text-rust" : "text-teal")}>
+                {locationFeedback.status === "success" ? <SealCheck weight="fill" /> : <Info />} {locationFeedback.message}
+              </span>
+            )
           }
         >
           <FieldFrame icon={<MapPin />} invalid={locationProblem}>

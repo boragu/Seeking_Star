@@ -117,7 +117,7 @@ export function AiJourneyBriefing({
           <div className="flex items-center justify-between rounded border border-line/60 bg-white/50 p-2.5 text-[11px] text-stone-600">
             <div className="flex items-center gap-2">
               <WarningCircle size={16} className="text-rust shrink-0" />
-              <span>AI 브리핑 응답이 지연되었습니다.</span>
+              <span>AI 브리핑을 불러올 수 없습니다.</span>
             </div>
             <button
               type="button"

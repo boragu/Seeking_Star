@@ -68,9 +68,9 @@ export function AppHeader({ path, navigate }: { path: AppPath; navigate: Navigat
           <span className="flex items-center gap-1.5 text-[11px] tabular-nums text-[#86b4a3] max-lg:hidden">
             <WifiHigh weight="bold" /> {formatLiveClock(now)} 현재
           </span>
-          {isInstallable && !isStandalone && (
+          {isInstallable && !isStandalone && canPromptDirectly && (
             <button
-              className="flex h-9 items-center gap-1.5 rounded-lg border border-gold/40 bg-gold/10 px-2.5 text-[12px] font-medium text-gold-light transition hover:bg-gold/20 active:scale-95 sm:h-10 sm:px-3"
+              className="flex h-9 items-center gap-1.5 rounded-lg border border-gold/40 bg-gold/10 px-2.5 text-[12px] font-medium text-gold-light transition-colors hover:bg-gold/20 active:scale-95 sm:h-10 sm:px-3"
               onClick={handleHeaderInstall}
               type="button"
             >

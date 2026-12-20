@@ -35,6 +35,12 @@ export function MapCanvas({
   const hasOrigin = originLat !== null && originLng !== null && Number.isFinite(originLat) && Number.isFinite(originLng);
   const hasDest = destLat !== null && destLng !== null && Number.isFinite(destLat) && Number.isFinite(destLng);
 
+  const destName = destination.name;
+  const destAddress = destination.address || destination.region || "위치 정보";
+  const departureName = planner.departure;
+  const routeDuration = route?.duration ?? null;
+  const routeDistance = route?.distance ?? null;
+
   useEffect(() => {
     const container = mapContainerRef.current;
     if (!container) return;
@@ -136,8 +142,8 @@ export function MapCanvas({
         }
       ).addTo(map);
 
-      if (route) {
-        polyline.bindTooltip(`예상 소요: ${route.duration} (${route.distance})`, {
+      if (routeDuration && routeDistance) {
+        polyline.bindTooltip(`예상 소요: ${routeDuration} (${routeDistance})`, {
           sticky: true,
           className: "route-tooltip",
         });
@@ -194,12 +200,17 @@ export function MapCanvas({
       map.remove();
       mapInstanceRef.current = null;
     };
-  }, [destination, planner, hasOrigin, hasDest, originLat, originLng, destLat, destLng, route]);
+  }, [destination.id, destName, destAddress, departureName, hasOrigin, hasDest, originLat, originLng, destLat, destLng, routeDuration, routeDistance]);
+
+  const prefersReducedMotion = () =>
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const fitAll = () => {
     if (!mapInstanceRef.current || !hasOrigin || !hasDest) return;
     const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
     const bottomOffset = isMobile ? Math.round(window.innerHeight * 0.36 + 66) : 60;
+    const animate = !prefersReducedMotion();
 
     mapInstanceRef.current.fitBounds(
       L.latLngBounds([
@@ -211,12 +222,12 @@ export function MapCanvas({
             paddingTopLeft: L.point(30, 80),
             paddingBottomRight: L.point(30, bottomOffset),
             maxZoom: 13,
-            animate: true,
+            animate,
           }
         : {
             padding: [60, 60],
             maxZoom: 13,
-            animate: true,
+            animate,
           }
     );
   };
@@ -225,14 +236,15 @@ export function MapCanvas({
     if (!mapInstanceRef.current || !hasOrigin) return;
     const map = mapInstanceRef.current;
     const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
+    const animate = !prefersReducedMotion();
     if (isMobile) {
       const bottomOffset = Math.round(window.innerHeight * 0.36 + 66);
       const point = map.project([originLat!, originLng!], 14);
       const adjustedPoint = L.point(point.x, point.y + bottomOffset / 2);
       const adjustedLatLng = map.unproject(adjustedPoint, 14);
-      map.flyTo([adjustedLatLng.lat, adjustedLatLng.lng], 14, { duration: 0.8 });
+      map.flyTo([adjustedLatLng.lat, adjustedLatLng.lng], 14, { animate, duration: animate ? 0.6 : 0 });
     } else {
-      map.flyTo([originLat!, originLng!], 14, { duration: 0.8 });
+      map.flyTo([originLat!, originLng!], 14, { animate, duration: animate ? 0.6 : 0 });
     }
   };
 
@@ -240,14 +252,15 @@ export function MapCanvas({
     if (!mapInstanceRef.current || !hasDest) return;
     const map = mapInstanceRef.current;
     const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
+    const animate = !prefersReducedMotion();
     if (isMobile) {
       const bottomOffset = Math.round(window.innerHeight * 0.36 + 66);
       const point = map.project([destLat!, destLng!], 14);
       const adjustedPoint = L.point(point.x, point.y + bottomOffset / 2);
       const adjustedLatLng = map.unproject(adjustedPoint, 14);
-      map.flyTo([adjustedLatLng.lat, adjustedLatLng.lng], 14, { duration: 0.8 });
+      map.flyTo([adjustedLatLng.lat, adjustedLatLng.lng], 14, { animate, duration: animate ? 0.6 : 0 });
     } else {
-      map.flyTo([destLat!, destLng!], 14, { duration: 0.8 });
+      map.flyTo([destLat!, destLng!], 14, { animate, duration: animate ? 0.6 : 0 });
     }
   };
 

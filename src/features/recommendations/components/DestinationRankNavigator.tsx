@@ -52,10 +52,10 @@ export function DestinationRankNavigator({
             onClick={handlePrev}
             disabled={currentIndex <= 0}
             aria-label="이전 순위 관측지"
-            className="grid size-7 place-items-center rounded border border-line bg-white text-stone-600 transition-colors hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-30"
+            className="grid size-9 place-items-center rounded border border-line bg-white text-stone-600 transition-colors hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-30"
             title="이전 순위 장소 보기"
           >
-            <CaretLeft size={14} weight="bold" />
+            <CaretLeft size={15} weight="bold" />
           </button>
           <span className="px-1 text-[11px] font-bold tabular-nums text-stone-500">
             {currentIndex + 1} / {items.length}
@@ -65,10 +65,10 @@ export function DestinationRankNavigator({
             onClick={handleNext}
             disabled={currentIndex >= items.length - 1}
             aria-label="다음 순위 관측지"
-            className="grid size-7 place-items-center rounded border border-line bg-white text-stone-600 transition-colors hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-30"
+            className="grid size-9 place-items-center rounded border border-line bg-white text-stone-600 transition-colors hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-30"
             title="다음 순위 장소 보기"
           >
-            <CaretRight size={14} weight="bold" />
+            <CaretRight size={15} weight="bold" />
           </button>
         </div>
       </div>

@@ -179,7 +179,7 @@ export function RoutePanel({
         {destination.address || `${destination.latitude ?? "—"}, ${destination.longitude ?? "—"}`}
       </p>
 
-      <div className="mt-5 hidden pb-6 md:block">
+      <div className="mt-5 pb-4">
         <Button className="h-11 w-full" variant="night" onClick={() => navigate("/trips")}>
           여정 확인 및 저장 <ArrowRight />
         </Button>

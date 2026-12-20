@@ -22,6 +22,7 @@ export function MapPage({ navigate }: { navigate: Navigate }) {
     return (
       <AppPage path="/map" navigate={navigate} tone="night">
         <EmptyState
+          as="main"
           dark
           title="선택된 관측지가 없습니다"
           description="조건을 입력하고 추천 관측지를 선택하면 지도에서 위치와 이동 경로를 확인할 수 있습니다."
@@ -72,17 +73,6 @@ export function MapPage({ navigate }: { navigate: Navigate }) {
               locationFeedback={location.feedback}
             />
           </BottomSheet>
-        </div>
-
-        <div className="pointer-events-none fixed bottom-[calc(66px+14px+env(safe-area-inset-bottom))] left-1/2 z-[60] w-max max-w-[calc(100vw-32px)] -translate-x-1/2 md:hidden">
-          <button
-            type="button"
-            onClick={() => navigate("/trips")}
-            className="pointer-events-auto inline-flex items-center justify-center gap-2 rounded-full border border-gold-light/40 bg-gold px-5 py-2.5 text-[13px] font-bold text-[#241706] shadow-[0_8px_25px_rgba(0,0,0,0.5)] backdrop-blur-md transition-[transform,background-color] duration-150 hover:bg-gold-light active:scale-95"
-          >
-            <span>여정 확인 및 저장</span>
-            <ArrowRight weight="bold" size={15} />
-          </button>
         </div>
       </main>
     </AppPage>
