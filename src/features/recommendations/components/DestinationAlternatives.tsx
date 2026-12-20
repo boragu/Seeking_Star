@@ -110,10 +110,10 @@ export function DestinationAlternatives({
           </small>
         </span>
         <span className="text-right">
-          <strong className={cn("block font-display text-[16px]", isLowRank && !active ? "text-stone-400" : "text-rust")}>
+          <strong className={cn("block font-display text-[16px] tabular-nums", isLowRank && !active ? "text-stone-400" : "text-rust")}>
             {item.analysis.total ?? "—"}
           </strong>
-          <small className="text-[9px] text-stone-500">종합점수</small>
+          <small className="text-[10px] text-stone-500">종합점수</small>
         </span>
       </button>
     );

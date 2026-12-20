@@ -33,12 +33,19 @@ export function analyzeRecommendationReason(
   planner: PlannerState,
   rankIndex: number = 0
 ): RecommendationAnalysis {
-  const calmScore = destination.calm ?? (destination.concentrationRate !== null ? Math.round(100 - destination.concentrationRate) : 75);
+  const calmScore = destination.calm ?? (destination.concentrationRate !== null ? Math.round(100 - destination.concentrationRate) : null);
   const campgroundsCount = destination.nearbyCampgrounds?.length ?? 0;
   const relatedCount = destination.relatedPlaces?.length ?? 0;
-  const travelMins = destination.travelMinutesEstimate ?? (destination.distanceKm ? Math.round((destination.distanceKm / 70) * 60) : 60);
-  const distance = destination.distanceKm ? `${destination.distanceKm}km` : `약 ${travelMins}분`;
-  const isHighDensity = calmScore < 50;
+  const travelMins =
+    destination.travelMinutesEstimate ??
+    (destination.distanceKm !== null ? Math.round((destination.distanceKm / 70) * 60) : null);
+  const distanceLabel =
+    destination.distanceKm !== null
+      ? `${destination.distanceKm}km`
+      : travelMins !== null
+      ? `약 ${travelMins}분`
+      : null;
+  const isHighDensity = calmScore !== null && calmScore < 50;
   const people = planner.people || "2";
   const transport = planner.transport || "car";
   const accessibility = planner.accessibility;
@@ -50,25 +57,33 @@ export function analyzeRecommendationReason(
 
   if (!isRecommended) {
     headline = `${destination.name} 관측 보류/주의 안내`;
-    summary = `데이터 종합 분석 결과 추천 순위가 다소 낮게 산출되었습니다. 혼잡도나 이동 거리, 야영 인프라 등의 측면에서 다음 요소들을 고려하여 방문을 신중히 결정해 주세요.`;
+    summary = `데이터 종합 분석 결과 추천 순위가 다소 낮게 산출되었습니다. 혼잡도나 이동 거리, 야영 인프라 등의 측면에서 다음 요소들을 고려해 방문을 결정해 주세요.`;
   } else if (isHighDensity) {
     headline = `${destination.name} 관측 및 방문 유의 안내`;
-    summary = `전국적 인지도로 야간 방문객 집중률이 높은 명소입니다. 산간 진입로 정체와 주차 대기 시간을 고려하여 심야 시간대 분산 방문을 권장합니다.`;
-  } else if (calmScore >= 80) {
+    summary = `야간 방문객 집중률이 높은 명소입니다. 산간 진입로 정체와 주차 대기 시간을 고려해 심야 시간대 분산 방문을 권장합니다.`;
+  } else if (calmScore !== null && calmScore >= 80) {
     headline = `과밀 명소 우회: 한적한 밤하늘과 여유로운 진입`;
-    summary = `대표 과밀 명소의 좁은 산간 병목과 주차 대기를 피해, 한적하고 쾌적하게 별을 관측할 수 있는 대안 장소입니다.`;
+    summary = `대표 과밀 명소의 좁은 산간 병목과 주차 대기를 피해 한적하게 별을 관측할 수 있는 대안 장소입니다.`;
+  } else if (calmScore === null) {
+    headline = `${destination.name} 대안 관측지 안내`;
+    summary = `혼잡도 집계 수치는 미제공 상태이나, 이동 거리와 인근 체류 인프라를 기준으로 비교한 결과입니다.`;
   } else {
     headline = `이동 거리와 체류 편의의 균형 잡힌 관측지`;
-    summary = `출발지 이동 소요시간과 현장 체류 인프라가 고르게 갖추어져 있어 심야에도 안전하게 다녀올 수 있는 관측지입니다.`;
+    summary = `출발지 이동 소요시간과 현장 체류 인프라가 고르게 갖춰져 있어 다녀오기 부담이 적은 관측지입니다.`;
   }
 
   const reasons: RecommendationReasonItem[] = [];
 
   // 1. 혼잡 분산 & 진입 여유
-  if (!isRecommended && isHighDensity) {
+  if (calmScore === null) {
+    reasons.push({
+      title: "혼잡도 지표 미제공",
+      description: "공공데이터 방문객 집중률이 제공되지 않아 혼잡 수치를 추정하지 않았습니다. 방문 전 현장 상황을 확인하세요.",
+    });
+  } else if (!isRecommended && isHighDensity) {
     reasons.push({
       title: "혼잡도 초과 우려",
-      description: `현재 한적도 ${calmScore}점으로 야간 방문객 집중률이 매우 높게 예측됩니다. 좁은 산간 도로 진입 시 장시간 정체가 발생할 수 있습니다.`,
+      description: `현재 한적도 ${calmScore}점으로 야간 방문객 집중률이 높게 집계됐습니다. 좁은 산간 도로 진입 시 정체가 발생할 수 있습니다.`,
     });
   } else if (isHighDensity) {
     reasons.push({
@@ -78,31 +93,36 @@ export function analyzeRecommendationReason(
   } else {
     const contrast = destination.name.includes("안반데기") ? "주요 과밀지" : "안반데기 등 과밀 명소";
     reasons.push({
-      title: "과밀 분산 & 원활한 진입",
-      description: `${contrast} 대비 한적도 ${calmScore}점으로, 산간 1차선 병목이나 장시간 주차 대기 없이 여유롭게 진입할 수 있습니다.`,
+      title: "과밀 분산 및 진입 여유",
+      description: `${contrast} 대비 한적도 ${calmScore}점으로, 산간 1차선 병목이나 장시간 주차 대기 부담이 적습니다.`,
     });
   }
 
   // 2. 이동 효율 & 교통 수단 맞춤 주행
-  if (transport === "rental") {
+  if (travelMins === null || distanceLabel === null) {
+    reasons.push({
+      title: "이동 거리 계산 필요",
+      description: `${planner.departure} 출발 기준 좌표가 확인되지 않아 거리와 소요시간을 표시하지 않았습니다. 출발지 위치를 설정하세요.`,
+    });
+  } else if (transport === "rental") {
     reasons.push({
       title: "렌터카 운행 적합성",
-      description: `${planner.departure}에서 편도 ${distance}(약 ${travelMins}분) 소요되며, 주요 간선도로 및 포장 진입로가 확보되어 렌터카로도 안전하게 접근할 수 있습니다.`,
+      description: `${planner.departure}에서 편도 ${distanceLabel}(약 ${travelMins}분) 거리로, 야간 산간 진입 시 서행 운전을 권장합니다.`,
     });
   } else if (!isRecommended && travelMins > 150) {
     reasons.push({
       title: "장거리 심야 운전 주의",
-      description: `${planner.departure}에서 편도 ${distance}(약 ${travelMins}분)가 소요되어, 야간/새벽 시간대 왕복 운전 시 피로도 누적이 우려됩니다.`,
+      description: `${planner.departure}에서 편도 ${distanceLabel}(약 ${travelMins}분) 거리로, 야간/새벽 왕복 운전 시 피로도 누적이 우려됩니다.`,
     });
   } else if (travelMins <= 90) {
     reasons.push({
-      title: "적정 주행 & 심야 운전 안전",
-      description: `${planner.departure}에서 편도 ${distance}(약 ${travelMins}분) 소요로 심야 왕복 운전 피로를 크게 줄일 수 있습니다.`,
+      title: "적정 주행 및 심야 운전 부담 완화",
+      description: `${planner.departure}에서 편도 ${distanceLabel}(약 ${travelMins}분) 거리로 심야 왕복 운전 부담을 줄일 수 있습니다.`,
     });
   } else {
     reasons.push({
-      title: "광공해 차단 & 탁 트인 시계",
-      description: `${planner.departure} 기준 ${distance} 떨어진 청정 고지대로, 도심 인공 조명이 차단되어 안정적인 밤하늘 시야를 제공합니다.`,
+      title: "도심 외곽 관측 거리",
+      description: `${planner.departure} 기준 ${distanceLabel} 떨어진 지역으로, 이동 중 중간 휴식을 권장합니다.`,
     });
   }
 
@@ -224,59 +244,59 @@ export function generateAiJourneyBriefing(
   destination: Destination,
   planner: PlannerState
 ): AiJourneyBriefingResult {
-  const calmScore = destination.calm ?? (destination.concentrationRate !== null ? Math.round(100 - destination.concentrationRate) : 75);
+  const calmScore = destination.calm ?? (destination.concentrationRate !== null ? Math.round(100 - destination.concentrationRate) : null);
   const isAccessible = planner.accessibility;
   const isWeekend = planner.date ? [0, 5, 6].includes(new Date(planner.date).getDay()) : false;
-  const travelMins = destination.travelMinutesEstimate ?? 60;
+  const travelMins = destination.travelMinutesEstimate;
   const campgroundsCount = destination.nearbyCampgrounds?.length ?? 0;
-  const people = planner.people || "2";
   const transport = planner.transport || "car";
   const moon = calculateMoonPhase(planner.date);
 
   // 1. 여행 일정 요약
   let personaSummary = `${planner.departure}에서 ${transport === "rental" ? "렌터카로" : "자가용으로"} 이동하는 일정입니다. `;
-  if (calmScore >= 75) {
-    personaSummary += `${destination.name}은 주변 빛공해가 적고 방문객이 붐비지 않아 여유롭게 밤하늘을 관측하기 좋습니다. (${moon.phaseIcon} ${moon.phaseName})`;
+  if (calmScore === null) {
+    personaSummary += `${destination.name}의 혼잡도 집계 수치는 현재 제공되지 않습니다. (${moon.phaseName})`;
+  } else if (calmScore >= 75) {
+    personaSummary += `${destination.name}은 방문객이 붐비지 않아 여유롭게 밤하늘을 관측하기 좋습니다. (${moon.phaseName})`;
   } else {
-    personaSummary += `${destination.name}은 야간 방문객이 집중되는 명소이므로, 진입로 정체와 주차 대기를 피해 심야 시간대 분산 방문을 권장합니다.`;
+    personaSummary += `${destination.name}은 야간 방문객이 집중되는 명소이므로 진입로 정체와 주차 대기를 피해 심야 시간대 분산 방문을 권장합니다.`;
   }
 
-  // 2. 핵심 안심 관측 포인트 (3개)
+  // 2. 핵심 안심 관측 포인트
   const goldenKeyPoints: string[] = [];
 
-  if (travelMins <= 90) {
-    goldenKeyPoints.push(`편도 약 ${travelMins}분 소요로 심야 귀가 운전 부담이 적습니다.`);
+  if (travelMins === null) {
+    goldenKeyPoints.push("출발지 좌표가 확인되지 않아 예상 이동 소요시간을 표시하지 않습니다.");
+  } else if (travelMins <= 90) {
+    goldenKeyPoints.push(`편도 약 ${travelMins}분 거리로 심야 귀가 운전 부담이 적습니다.`);
   } else {
     goldenKeyPoints.push(`편도 약 ${travelMins}분 거리로, 야간 운전 피로를 줄이기 위한 중간 휴식을 권장합니다.`);
   }
 
   if (campgroundsCount > 0) {
-    goldenKeyPoints.push(`반경 20km 내 등록 야영장(${campgroundsCount}곳)이 있어 무단 차박 없이 안전하게 체류할 수 있습니다.`);
+    goldenKeyPoints.push(`반경 20km 내 등록 야영장(${campgroundsCount}곳)이 있어 지정 야영장에서 체류할 수 있습니다.`);
   } else {
-    goldenKeyPoints.push(`주변 지정 야영 시설이 부족하므로 관측 후 당일 복귀 일정을 권장합니다.`);
+    goldenKeyPoints.push(`주변 지정 야영 시설 정보가 없어 관측 후 당일 복귀 일정을 권장합니다.`);
   }
 
   if (isAccessible) {
     goldenKeyPoints.push(
       destination.accessible
-        ? "휠체어 및 유아차 진입로와 평지 주차 공간이 확보되어 있습니다."
-        : "비포장 산간 진입로나 계단이 있을 수 있으니 이동 동선 확인이 필요합니다."
+        ? "무장애 편의시설 정보가 등록된 관측지입니다."
+        : "무장애 편의시설 여부가 확인되지 않아 이동 동선 사전 확인이 필요합니다."
     );
   } else {
     goldenKeyPoints.push(
-      calmScore >= 75
-        ? `고지대 특성상 탁 트인 시야를 제공하며 ${moon.interferenceLabel} 여건입니다.`
+      calmScore !== null && calmScore >= 75
+        ? `달빛 여건은 ${moon.interferenceLabel}입니다.`
         : "차량 조명 간섭을 피하기 위해 주차장 안쪽 관측 지점을 이용하세요."
     );
   }
 
   // 3. 출발 및 이동 타이밍 조언
-  let departureTimingAdvice = "";
-  if (isWeekend) {
-    departureTimingAdvice = `주말 정체를 피해 ${destination.name}에 22:30 이후 또는 일몰 직후 도착하는 것이 원활합니다.`;
-  } else {
-    departureTimingAdvice = `평일 야간은 도로가 한적하므로 21:00~23:00 사이 여유롭게 이동하기 좋습니다.`;
-  }
+  const departureTimingAdvice = isWeekend
+    ? `주말 정체를 피해 ${destination.name}에 22:30 이후 또는 일몰 직후 도착하면 진입이 한산합니다.`
+    : "평일 야간은 도로가 한산해 21:00~23:00 사이 이동하기 좋습니다.";
 
   // 4. 안전 및 체류 팁
   const safetyAndComfortTips = [
@@ -302,8 +322,8 @@ export async function requestAiEnhancedGuide(
   signal?: AbortSignal
 ): Promise<string | null> {
   try {
-    const calmScore = destination.calm ?? (destination.concentrationRate !== null ? Math.round(100 - destination.concentrationRate) : 75);
-    const travelMins = destination.travelMinutesEstimate ?? 60;
+    const calmScore = destination.calm ?? (destination.concentrationRate !== null ? Math.round(100 - destination.concentrationRate) : null);
+    const travelMins = destination.travelMinutesEstimate;
     const campgroundsCount = destination.nearbyCampgrounds?.length ?? 0;
     const relatedCount = destination.relatedPlaces?.length ?? 0;
     const relatedNames = destination.relatedPlaces?.slice(0, 2).map((r) => r.name).join(", ");
@@ -316,8 +336,8 @@ export async function requestAiEnhancedGuide(
 - 동행 인원: ${planner.people || 2}명, 이동 수단: ${planner.transport === "rental" ? "렌터카" : "자가용"}
 - 무장애/배려 여행 옵션: ${planner.accessibility ? "적용됨 (완만한 진입로 및 편의시설 필요)" : "미적용"}
 - 천문 월령 상태: ${moon.phaseName} (월령 ${moon.age}일, 광도율 ${moon.illumination}%, 달빛 간섭 ${moon.interferenceLabel})
-- 공공데이터 한적도: ${calmScore}점 / 100점 (대표 과밀 명소 대비 여유도)
-- 예상 이동 소요시간: 편도 약 ${travelMins}분
+- 공공데이터 한적도: ${calmScore !== null ? `${calmScore}점 / 100점` : "미제공"}
+- 예상 이동 소요시간: ${travelMins !== null ? `편도 약 ${travelMins}분` : "미제공"}
 - 인근 정식 등록 야영장: 반경 20km 내 ${campgroundsCount}곳 (합법 체류 인프라)
 - 인근 연계 관광지: ${relatedCount}곳${relatedNames ? ` (예: ${relatedNames})` : ""}
 
@@ -425,13 +445,13 @@ export async function requestAiOvertourismStory(
   signal?: AbortSignal
 ): Promise<string | null> {
   try {
-    const calmScore = destination.calm ?? (destination.concentrationRate !== null ? Math.round(100 - destination.concentrationRate) : 75);
+    const calmScore = destination.calm ?? (destination.concentrationRate !== null ? Math.round(100 - destination.concentrationRate) : null);
     const campgroundsCount = destination.nearbyCampgrounds?.length ?? 0;
     const relatedCount = destination.relatedPlaces?.length ?? 0;
 
     const prompt = `[관측지 데이터]
 - 관측지명: ${destination.name} (${destination.address || destination.region})
-- 공공데이터 한적도: ${calmScore}점 / 100점 (높을수록 붐비지 않고 여유로움)
+- 공공데이터 한적도: ${calmScore !== null ? `${calmScore}점 / 100점` : "미제공"}
 - 반경 20km 내 등록 야영장: ${campgroundsCount}곳
 - 인근 연계 관광지: ${relatedCount}곳
 

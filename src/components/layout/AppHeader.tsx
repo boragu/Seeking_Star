@@ -22,7 +22,7 @@ export function AppHeader({ path, navigate }: { path: AppPath; navigate: Navigat
   };
 
   return (
-    <header className="sticky top-0 z-50 border-b border-cream/10 bg-[#06121ef2] text-cream/80 backdrop-blur-xl">
+    <header className="sticky top-0 z-50 border-b border-cream/10 bg-[#06121ef2] pt-[env(safe-area-inset-top,0px)] text-cream/80 backdrop-blur-xl">
       <div className="mx-auto grid min-h-[76px] w-[min(1440px,calc(100%-64px))] grid-cols-[260px_1fr_auto] items-center max-lg:w-[calc(100%-40px)] max-lg:grid-cols-[210px_1fr_auto] max-md:min-h-[62px] max-md:w-[calc(100%-32px)] max-md:grid-cols-[1fr_auto]">
         <AppBrand navigate={navigate} />
         <nav className="flex h-full items-center gap-2.5 lg:gap-4 max-md:hidden" aria-label="주요 메뉴">
@@ -65,7 +65,7 @@ export function AppHeader({ path, navigate }: { path: AppPath; navigate: Navigat
           })}
         </nav>
         <div className="flex items-center gap-2 sm:gap-3">
-          <span className="flex items-center gap-1.5 text-[11px] text-[#86b4a3] max-lg:hidden">
+          <span className="flex items-center gap-1.5 text-[11px] tabular-nums text-[#86b4a3] max-lg:hidden">
             <WifiHigh weight="bold" /> {formatLiveClock(now)} 현재
           </span>
           {isInstallable && !isStandalone && (
@@ -87,7 +87,7 @@ export function AppHeader({ path, navigate }: { path: AppPath; navigate: Navigat
           >
             <BookmarkSimple size={18} weight={savedJourneys.length > 0 ? "fill" : "regular"} className={savedJourneys.length > 0 ? "text-gold" : ""} />
             {savedJourneys.length > 0 && (
-              <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-gold px-1 text-[9px] font-bold text-ink shadow">
+              <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-gold px-1 text-[10px] font-bold tabular-nums text-ink shadow">
                 {savedJourneys.length}
               </span>
             )}
@@ -101,7 +101,7 @@ export function AppHeader({ path, navigate }: { path: AppPath; navigate: Navigat
             <BookmarkSimple size={18} weight={savedJourneys.length > 0 ? "fill" : "regular"} className={savedJourneys.length > 0 ? "text-gold" : ""} />
             <span>저장한 여정</span>
             {savedJourneys.length > 0 && (
-              <span className="ml-0.5 rounded-full bg-gold/20 px-1.5 py-0.2 text-[10px] font-bold text-gold-light">
+              <span className="ml-0.5 rounded-full bg-gold/20 px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-gold-light">
                 {savedJourneys.length}
               </span>
             )}

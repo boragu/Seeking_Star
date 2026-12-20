@@ -79,6 +79,11 @@ export function useJourneySelection() {
     persistJourneys(next);
   }, [savedJourneys, persistJourneys]);
 
+  const restoreSaved = useCallback((item: SavedJourneyItem) => {
+    const next = [item, ...savedJourneys.filter((j) => j.destinationId !== item.destinationId && j.id !== item.id)];
+    persistJourneys(next);
+  }, [savedJourneys, persistJourneys]);
+
   const toggleSave = useCallback((destination: Destination, planner: PlannerState) => {
     if (isSaved(destination.id)) {
       removeSaved(destination.id);
@@ -107,6 +112,7 @@ export function useJourneySelection() {
     isSaved,
     saveJourney,
     removeSaved,
+    restoreSaved,
     toggleSave,
     clearAll,
     saved: activeSaved,

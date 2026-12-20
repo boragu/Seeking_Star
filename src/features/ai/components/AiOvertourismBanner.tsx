@@ -1,6 +1,4 @@
 import { useEffect, useState } from "react";
-import { TreeEvergreen } from "@phosphor-icons/react";
-import { AiBadge } from "../../../components/ui/AiBadge";
 import { MarkdownText } from "../../../components/ui/MarkdownText";
 import { Skeleton } from "../../../components/ui/Skeleton";
 import type { Destination } from "../../../domain/types";
@@ -53,11 +51,9 @@ export function AiOvertourismBanner({
   if (!isLoading && !storyText) return null;
 
   return (
-    <div className="rounded-lg border border-teal/30 bg-teal/[0.04] p-3 text-[11.5px] leading-relaxed">
-      <div className="flex items-center gap-1.5 font-bold text-teal mb-1.5">
-        <TreeEvergreen size={15} weight="fill" />
+    <div className="rounded-lg border border-teal/30 bg-teal/[0.04] p-3 text-[12px] leading-relaxed">
+      <div className="mb-1.5 flex items-center gap-2 font-bold text-teal">
         <span>과밀 명소 대신 이곳을 추천하는 이유</span>
-        <AiBadge label="AI 큐레이션" variant="teal" />
       </div>
       {isLoading ? (
         <div className="space-y-1.5 py-0.5">

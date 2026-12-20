@@ -1,4 +1,3 @@
-import { Sparkle } from "@phosphor-icons/react";
 import { cn } from "../../lib/cn";
 
 export interface AiBadgeProps {
@@ -9,7 +8,7 @@ export interface AiBadgeProps {
 }
 
 export function AiBadge({
-  label = "AI",
+  label = "요약 안내",
   className,
   variant = "teal",
   size = "sm",
@@ -17,31 +16,25 @@ export function AiBadge({
   const variantStyles = {
     teal: "bg-teal/10 text-teal border-teal/20",
     gold: "bg-amber-100/80 text-amber-900 border-amber-300",
-    dark: "bg-white/10 text-gold-light border-white/20 shadow-xs",
+    dark: "bg-white/10 text-gold-light border-white/20",
     subtle: "bg-stone-100 text-stone-600 border-stone-200",
   };
 
   const sizeStyles = {
-    sm: "px-1.5 py-0.5 text-[10px] gap-1",
-    md: "px-2 py-0.5 text-[11px] gap-1.5",
-  };
-
-  const iconSizes = {
-    sm: 11,
-    md: 13,
+    sm: "px-1.5 py-0.5 text-[10px]",
+    md: "px-2 py-0.5 text-[11px]",
   };
 
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center whitespace-nowrap select-none rounded border font-sans font-bold leading-none tracking-tight",
+        "inline-flex shrink-0 items-center whitespace-nowrap select-none rounded border font-sans font-semibold leading-none tracking-tight",
         variantStyles[variant],
         sizeStyles[size],
         className
       )}
     >
-      <Sparkle size={iconSizes[size]} weight="fill" className="shrink-0" />
-      <span className="shrink-0 whitespace-nowrap">{label}</span>
+      {label}
     </span>
   );
 }

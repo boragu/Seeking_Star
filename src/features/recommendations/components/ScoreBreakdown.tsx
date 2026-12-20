@@ -51,15 +51,15 @@ export function ScoreBreakdown({ destination }: { destination: RankedDestination
                   {label}
                 </span>
                 {hasValue ? (
-                  <strong className="font-bold text-ink">{value}</strong>
+                  <strong className="font-bold tabular-nums text-ink">{value}</strong>
                 ) : (
                   <span className="text-stone-400 font-medium" title="공공데이터 미제공 또는 결측">-</span>
                 )}
               </div>
               <div className="h-1 overflow-hidden bg-stone-200 rounded-full">
                 <i
-                  className={`block h-full transition-all duration-300 ${hasValue ? "bg-teal" : "bg-transparent"}`}
-                  style={{ width: hasValue ? `${value}%` : "0%" }}
+                  className={`block h-full origin-left transition-transform duration-300 ${hasValue ? "bg-teal" : "bg-transparent"}`}
+                  style={{ transform: `scaleX(${hasValue ? Math.max(0, Math.min(1, value / 100)) : 0})` }}
                 />
               </div>
             </div>

@@ -16,6 +16,13 @@
   --color-cream: #f7f2e8;
 }
 
+:root {
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
 @layer base {
   * {
     box-sizing: border-box;
@@ -30,6 +37,7 @@
     margin: 0;
     min-width: 320px;
     min-height: 100vh;
+    min-height: 100dvh;
     color: var(--color-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
@@ -74,7 +82,7 @@
     radial-gradient(circle at 72% 18%, rgba(240, 207, 139, 0.22) 0 1px, transparent 1.5px),
     radial-gradient(circle at 82% 28%, rgba(255, 255, 255, 0.18) 0 1px, transparent 1.5px),
     radial-gradient(circle at 64% 33%, rgba(255, 255, 255, 0.16) 0 1px, transparent 1.5px);
-  animation: star-breathe 7s ease-in-out infinite alternate;
+  opacity: 0.75;
 }
 
 .paper-grid {
@@ -94,9 +102,19 @@
   background-size: cover;
 }
 
-@keyframes star-breathe {
-  from { opacity: 0.58; }
-  to { opacity: 0.95; }
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 240ms var(--ease-out) both;
 }
 
 @keyframes shimmer {

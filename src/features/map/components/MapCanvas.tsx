@@ -5,6 +5,15 @@ import { useEffect, useRef } from "react";
 import type { Destination, PlannerState, RouteEstimate } from "../../../domain/types";
 import { resolveDestinationCoordinates } from "../../../lib/geoFallback";
 
+function escapeHtml(raw: string): string {
+  return raw
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 export function MapCanvas({
   destination,
   planner,
@@ -60,15 +69,16 @@ export function MapCanvas({
     // 1. 내 위치 (출발지) 마커
     if (hasOrigin) {
       boundsPoints.push([originLat!, originLng!]);
+      const safeDeparture = escapeHtml(planner.departure);
 
       const originIcon = L.divIcon({
         className: "custom-origin-pin",
         html: `
           <div style="position: relative; display: flex; flex-direction: column; align-items: center;">
-            <div style="background: #2f6b64; color: white; padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; white-space: nowrap; box-shadow: 0 4px 12px rgba(0,0,0,0.3); border: 1.5px solid white; margin-bottom: 2px;">
-              📍 내 출발지 (${planner.departure})
+            <div style="background: #2f6b64; color: white; padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; white-space: nowrap; box-shadow: 0 4px 12px rgba(0,0,0,0.3); border: 1.5px solid white; margin-bottom: 2px;">
+              출발 · ${safeDeparture}
             </div>
-            <div style="width: 16px; height: 16px; background: #2f6b64; border: 3px solid white; border-radius: 50%; box-shadow: 0 0 10px rgba(47,107,100,0.8);"></div>
+            <div style="width: 14px; height: 14px; background: #2f6b64; border: 3px solid white; border-radius: 50%; box-shadow: 0 2px 8px rgba(0,0,0,0.35);"></div>
           </div>
         `,
         iconSize: [120, 42],
@@ -77,21 +87,23 @@ export function MapCanvas({
 
       L.marker([originLat!, originLng!], { icon: originIcon })
         .addTo(map)
-        .bindPopup(`<b>출발지: ${planner.departure}</b><br>현재 설정된 출발 위치입니다.`);
+        .bindPopup(`<b>출발지: ${safeDeparture}</b><br>현재 설정된 출발 위치입니다.`);
     }
 
     // 2. 관측지 (목적지) 마커
     if (hasDest) {
       boundsPoints.push([destLat!, destLng!]);
+      const safeDestName = escapeHtml(destination.name);
+      const safeDestAddr = escapeHtml(destination.address || destination.region || "위치 정보");
 
       const destIcon = L.divIcon({
         className: "custom-dest-pin",
         html: `
           <div style="position: relative; display: flex; flex-direction: column; align-items: center;">
-            <div style="background: #0b1c2a; color: #f0cf8b; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,0.4); border: 1.5px solid #d9a64f; margin-bottom: 2px;">
-              ⭐ ${destination.name}
+            <div style="background: #0b1c2a; color: #f0cf8b; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 700; white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,0.4); border: 1.5px solid #d9a64f; margin-bottom: 2px;">
+              ${safeDestName}
             </div>
-            <div style="width: 20px; height: 20px; background: #d9a64f; border: 3px solid #0b1c2a; border-radius: 50%; box-shadow: 0 0 12px rgba(217,166,79,0.9);"></div>
+            <div style="width: 18px; height: 18px; background: #d9a64f; border: 3px solid #0b1c2a; border-radius: 50%; box-shadow: 0 2px 8px rgba(0,0,0,0.45);"></div>
           </div>
         `,
         iconSize: [140, 46],
@@ -100,7 +112,7 @@ export function MapCanvas({
 
       const destMarker = L.marker([destLat!, destLng!], { icon: destIcon })
         .addTo(map)
-        .bindPopup(`<b>⭐ ${destination.name}</b><br>${destination.address || destination.region || "위치 정보"}`);
+        .bindPopup(`<b>${safeDestName}</b><br>${safeDestAddr}`);
 
       try {
         destMarker.openPopup();

@@ -1,4 +1,4 @@
-import { ArrowSquareOut, MapPin, Sparkle } from "@phosphor-icons/react";
+import { ArrowSquareOut, MapPin } from "@phosphor-icons/react";
 import { Skeleton } from "../../../components/ui/Skeleton";
 import type { NearbyPlace } from "../../../domain/types";
 
@@ -18,9 +18,8 @@ export function NearbyPlaceList({
       <div className="flex items-center justify-between">
         <h2 className="font-display text-[20px] font-bold">{title}</h2>
         {loading && (
-          <span className="flex items-center gap-1 text-[11px] text-teal">
-            <Sparkle size={12} className="animate-spin" />
-            <span>조회 중…</span>
+          <span className="text-[11px] font-medium text-teal" role="status" aria-live="polite">
+            조회 중
           </span>
         )}
       </div>
@@ -75,9 +74,8 @@ export function NearbyPlaceList({
                       {place.name}
                     </strong>
                     {place.rank !== undefined && place.rank !== null && (
-                      <span className="inline-flex items-center gap-1 rounded border border-amber-300 bg-amber-100/80 px-1.5 py-0.5 text-[10px] font-bold text-amber-950 shadow-xs">
-                        <Sparkle size={11} weight="fill" className="text-amber-700 shrink-0" />
-                        빅데이터 연계 {place.rank}위
+                      <span className="inline-flex items-center rounded border border-amber-300 bg-amber-100/80 px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-amber-950">
+                        연관 방문지 {place.rank}위
                       </span>
                     )}
                     {primaryCategories.map((cat) => (
@@ -118,7 +116,7 @@ export function NearbyPlaceList({
                   </div>
                 </div>
                 {place.distanceKm !== null && (
-                  <span className="self-center text-[11px] font-bold text-teal">
+                  <span className="self-center text-[11px] font-bold tabular-nums text-teal">
                     {place.distanceKm.toFixed(1)}km
                   </span>
                 )}

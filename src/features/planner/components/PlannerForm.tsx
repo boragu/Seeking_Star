@@ -47,45 +47,41 @@ export function PlannerForm({
 
   return (
     <section className="sticky top-[96px] self-start border border-line bg-[rgba(255,253,247,.72)] p-6 shadow-[0_20px_60px_rgba(68,49,29,.07)] backdrop-blur-md max-md:static max-md:p-5">
-      <div 
-        className="flex items-center justify-between max-md:cursor-pointer" 
-        onClick={() => {
-          if (typeof window !== "undefined" && window.innerWidth < 768) {
-            setIsCollapsed(!isCollapsed);
-          }
-        }}
-        title={isCollapsed ? "조건 설정 펼치기" : "조건 설정 접기"}
-      >
+      <div className="flex items-center justify-between">
         <SectionHeading number="01" title="조건 설정" description="출발지 및 일정 정보" />
-        <button 
-          className="text-stone-400 hover:text-stone-700 transition md:hidden" 
+        <button
+          className="flex min-h-10 items-center gap-1 rounded px-2 text-[11px] font-bold text-teal transition-opacity hover:opacity-80 md:hidden"
+          onClick={() => setIsCollapsed((prev) => !prev)}
+          aria-expanded={!isCollapsed}
           aria-label={isCollapsed ? "조건 설정 펼치기" : "조건 설정 접기"}
           type="button"
         >
-          <CaretDown className={cn("transition-transform duration-300", isCollapsed ? "" : "rotate-180")} size={24} />
+          <span>{isCollapsed ? "수정" : "접기"}</span>
+          <CaretDown className={cn("transition-transform duration-200", isCollapsed ? "" : "rotate-180")} size={18} />
         </button>
       </div>
 
-      <div 
-        className={cn(
-          "overflow-hidden transition-all duration-500 ease-in-out md:!max-h-none md:!opacity-100 md:!mt-4",
-          isCollapsed ? "max-md:max-h-0 max-md:opacity-0 max-md:mt-0" : "max-md:max-h-[850px] max-md:opacity-100 max-md:mt-4"
-        )}
-      >
+      {isCollapsed && (
+        <button
+          type="button"
+          onClick={() => setIsCollapsed(false)}
+          className="mt-2 flex w-full items-center justify-between gap-2 rounded-lg border border-line/70 bg-paper/70 px-3 py-2 text-left text-[11px] text-stone-700 md:hidden"
+        >
+          <span className="truncate tabular-nums">
+            <strong className="font-bold text-ink">{planner.departure}</strong>
+            {" · "}
+            {planner.date || "오늘"} {planner.time}
+            {" · "}
+            {planner.people === "4" ? "4인 이상" : `${planner.people}명`}
+          </span>
+          <span className="shrink-0 font-bold text-teal">조건 변경</span>
+        </button>
+      )}
+
+      <div className={cn("md:mt-4 md:block", isCollapsed ? "hidden" : "mt-4 block")}>
         <div className="space-y-4">
         <Field
           label="출발지"
-          action={
-            <button
-              className="flex items-center gap-1 text-[11px] font-medium text-teal underline underline-offset-2 hover:opacity-80 transition disabled:opacity-40"
-              onClick={requestCurrentLocation}
-              disabled={locationFeedback.status === "loading"}
-              type="button"
-            >
-              <Crosshair size={13} className={locationFeedback.status === "loading" ? "animate-spin text-teal" : ""} />
-              <span>내 현재 위치로 설정</span>
-            </button>
-          }
           hint={
             <span className={cn("flex items-center gap-1.5", locationProblem ? "text-rust" : "text-teal")}>
               {locationFeedback.status === "success" ? <SealCheck weight="fill" /> : <Info />} {locationFeedback.message}
@@ -172,7 +168,7 @@ export function PlannerForm({
             onChange={(event) => update("accessibility", event.target.checked)}
           />
           <Wheelchair size={18} className="text-teal" />
-          <span>무장애(Barrier-Free) 편의시설 보유 장소 우선 안내</span>
+          <span>무장애 편의시설이 있는 곳 우선 안내</span>
         </label>
         <Button className="w-full" variant="primary" onClick={handleSubmit} disabled={status === "loading"}>
           추천 장소 조회 <ArrowRight />

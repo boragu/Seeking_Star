@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { Eye, ListBullets, Sparkle } from "@phosphor-icons/react";
-import type { ApiRequestError, RecommendationResponse } from "../api/contracts";
+import { Eye, ListBullets } from "@phosphor-icons/react";
 import type { Navigate } from "../app/navigation";
 import { useApp } from "../app/AppContext";
 import { AppPage } from "../components/layout/AppPage";
@@ -50,11 +49,13 @@ export function PlannerPage({ navigate }: PlannerPageProps) {
         <div className="space-y-3">
           {/* 상단 뷰 모드 전환 탭 및 로딩 안내 */}
           <div className="flex items-center justify-between gap-2 border-b border-line/60 pb-2">
-            <div className="flex items-center gap-1.5 bg-paper/90 p-1 rounded-lg border border-line opacity-75">
+            <div className="flex items-center gap-1.5 bg-paper/90 p-1 rounded-lg border border-line opacity-75" role="tablist" aria-label="추천 결과 보기 방식">
               <button
                 type="button"
+                role="tab"
+                aria-selected={viewMode === "list"}
                 onClick={() => setViewMode("list")}
-                className={`flex items-center gap-1.5 rounded px-3 py-1.5 text-[12px] font-bold transition cursor-pointer ${
+                className={`flex items-center gap-1.5 rounded px-3 py-1.5 text-[12px] font-bold transition-colors cursor-pointer ${
                   viewMode === "list"
                     ? "bg-teal text-white shadow-xs"
                     : "text-stone-600 hover:text-ink hover:bg-white/60"
@@ -65,8 +66,10 @@ export function PlannerPage({ navigate }: PlannerPageProps) {
               </button>
               <button
                 type="button"
+                role="tab"
+                aria-selected={viewMode === "detail"}
                 onClick={() => setViewMode("detail")}
-                className={`flex items-center gap-1.5 rounded px-3 py-1.5 text-[12px] font-bold transition cursor-pointer ${
+                className={`flex items-center gap-1.5 rounded px-3 py-1.5 text-[12px] font-bold transition-colors cursor-pointer ${
                   viewMode === "detail"
                     ? "bg-teal text-white shadow-xs"
                     : "text-stone-600 hover:text-ink hover:bg-white/60"
@@ -77,9 +80,8 @@ export function PlannerPage({ navigate }: PlannerPageProps) {
               </button>
             </div>
 
-            <span className="flex items-center gap-1.5 text-[11px] text-teal font-medium">
-              <Sparkle size={13} className="animate-spin" />
-              <span>TourAPI 및 혼잡도 종합 분석 중…</span>
+            <span className="text-[11px] font-medium text-teal" role="status" aria-live="polite">
+              공공데이터와 혼잡도 기준을 정리하고 있어요
             </span>
           </div>
 
@@ -115,23 +117,27 @@ export function PlannerPage({ navigate }: PlannerPageProps) {
       <div className="space-y-3">
         {/* 상단 뷰 모드 전환 탭 (목록 보기 ↔ 상세 분석 보기) */}
         <div className="flex items-center justify-between gap-2 border-b border-line/60 pb-2">
-          <div className="flex items-center gap-1.5 bg-paper/90 p-1 rounded-lg border border-line">
+          <div className="flex items-center gap-1.5 bg-paper/90 p-1 rounded-lg border border-line" role="tablist" aria-label="추천 결과 보기 방식">
             <button
               type="button"
+              role="tab"
+              aria-selected={viewMode === "list"}
               onClick={() => setViewMode("list")}
-              className={`flex items-center gap-1.5 rounded px-3 py-1.5 text-[12px] font-bold transition cursor-pointer ${
+              className={`flex items-center gap-1.5 rounded px-3 py-1.5 text-[12px] font-bold transition-colors cursor-pointer ${
                 viewMode === "list"
                   ? "bg-teal text-white shadow-xs"
                   : "text-stone-600 hover:text-ink hover:bg-white/60"
               }`}
             >
               <ListBullets size={15} />
-              <span>추천 후보 목록 ({ranked.length})</span>
+              <span className="tabular-nums">추천 후보 목록 ({ranked.length})</span>
             </button>
             <button
               type="button"
+              role="tab"
+              aria-selected={viewMode === "detail"}
               onClick={() => setViewMode("detail")}
-              className={`flex items-center gap-1.5 rounded px-3 py-1.5 text-[12px] font-bold transition cursor-pointer ${
+              className={`flex items-center gap-1.5 rounded px-3 py-1.5 text-[12px] font-bold transition-colors cursor-pointer ${
                 viewMode === "detail"
                   ? "bg-teal text-white shadow-xs"
                   : "text-stone-600 hover:text-ink hover:bg-white/60"
@@ -143,7 +149,7 @@ export function PlannerPage({ navigate }: PlannerPageProps) {
           </div>
 
           <span className="text-[11px] text-stone-500 hidden sm:inline-block">
-            {viewMode === "list" ? "카드를 눌러 상세 분석을 확인하세요" : "상단 칩 또는 목록으로 빠른 전환 가능"}
+            {viewMode === "list" ? "카드를 눌러 상세 분석을 확인하세요" : "상단 순위 칩으로 후보를 바로 비교할 수 있어요"}
           </span>
         </div>
 
@@ -175,7 +181,7 @@ export function PlannerPage({ navigate }: PlannerPageProps) {
       >
         <PageHeading
           title="별 관측지 탐색 및 추천"
-          description="출발 위치와 일정을 입력하시면 혼잡도, 이동 거리, 인근 체류지를 종합 분석하여 최적의 장소를 안내합니다."
+          description="출발지와 일정을 입력하면 혼잡도, 이동 거리, 인근 캠핑장을 함께 비교해 드립니다."
         />
         <div className="grid grid-cols-[minmax(320px,.82fr)_minmax(560px,1.7fr)] gap-6 max-lg:grid-cols-[350px_1fr] max-md:grid-cols-1">
           <PlannerForm

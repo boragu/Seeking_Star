@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowClockwise, Camera, DeviceMobile, Sparkle, WarningCircle } from "@phosphor-icons/react";
-import { AiBadge } from "../../../components/ui/AiBadge";
+import { ArrowClockwise, Camera, DeviceMobile, WarningCircle } from "@phosphor-icons/react";
 import { MarkdownText } from "../../../components/ui/MarkdownText";
 import { Skeleton } from "../../../components/ui/Skeleton";
 import type { Destination, PlannerState } from "../../../domain/types";
@@ -79,21 +78,22 @@ export function AiCameraGuideCard({
       <div className="flex items-center justify-between border-b border-line/60 pb-3 max-sm:flex-wrap max-sm:gap-2">
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-1.5">
-            <Camera size={18} weight="fill" className="text-teal" />
+            <Camera size={16} weight="fill" className="text-teal" />
             <h4 className="font-display text-[13px] font-bold text-ink">
-              AI 야간 밤하늘 촬영 가이드
+              야간 밤하늘 촬영 가이드
             </h4>
           </div>
-          <AiBadge label="AI 가이드" variant="teal" />
         </div>
 
         <div className="flex items-center gap-2">
           {/* 기기 선택 탭 */}
-          <div className="flex rounded bg-white/70 p-0.5 border border-line/60">
+          <div className="flex rounded border border-line/60 bg-white/70 p-0.5" role="tablist" aria-label="촬영 기기 선택">
             <button
               type="button"
+              role="tab"
+              aria-selected={deviceType === "smartphone"}
               onClick={() => setDeviceType("smartphone")}
-              className={`flex items-center gap-1 rounded px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
+              className={`flex items-center gap-1 rounded px-2.5 py-1 text-[11px] font-bold transition-colors cursor-pointer ${
                 deviceType === "smartphone"
                   ? "bg-teal text-white shadow-xs"
                   : "text-stone-600 hover:text-ink"
@@ -104,8 +104,10 @@ export function AiCameraGuideCard({
             </button>
             <button
               type="button"
+              role="tab"
+              aria-selected={deviceType === "camera"}
               onClick={() => setDeviceType("camera")}
-              className={`flex items-center gap-1 rounded px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
+              className={`flex items-center gap-1 rounded px-2.5 py-1 text-[11px] font-bold transition-colors cursor-pointer ${
                 deviceType === "camera"
                   ? "bg-teal text-white shadow-xs"
                   : "text-stone-600 hover:text-ink"
@@ -132,9 +134,8 @@ export function AiCameraGuideCard({
       <div className="mt-3 min-h-[50px]">
         {isLoading ? (
           <div className="space-y-2.5 py-1">
-            <div className="flex items-center gap-2 text-[11px] text-teal font-medium">
-              <Sparkle size={14} className="text-teal animate-spin" />
-              <span>월령 및 광공해 조건을 분석하여 {deviceType === "smartphone" ? "스마트폰" : "카메라"} 최적 촬영값을 계산 중입니다…</span>
+            <div className="text-[11px] font-medium text-teal" role="status" aria-live="polite">
+              월령 및 광공해 조건으로 {deviceType === "smartphone" ? "스마트폰" : "카메라"} 권장 설정을 정리하고 있어요
             </div>
             <div className="grid grid-cols-3 gap-2 max-sm:grid-cols-1">
               <Skeleton className="h-14 w-full rounded" />
